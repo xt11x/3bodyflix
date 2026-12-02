@@ -1171,11 +1171,11 @@ html:not(.tv) .ptile.on .pav,html:not(.tv) .ptile:hover .pav{-webkit-transform:t
 <div id="dbg">v16 · no JS yet</div>
 <script>
 // Diagnostics for the TV: shows script errors on screen (old engines may reject newer syntax)
-window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v56 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
-document.getElementById('dbg').textContent = 'v56';
+window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v57 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
+document.getElementById('dbg').textContent = 'v57';
 </script>
 <script>
-var APP_VERSION = 'v56';
+var APP_VERSION = 'v57';
 var IN_APP = /^3bodyflix$|\.3bodyflix\.local$/.test(location.hostname) || /3BodyFlixApp/.test(navigator.userAgent);
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_APP) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 (function () {
@@ -3848,14 +3848,15 @@ function dzTrack(t, al) {
 function dzGet(q, cb) {
   var p = {}; q.replace(/^[^?]*\?/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
   var id = String(p.id || ''), lim = p.limit || 30, path;
-  if (/^search/.test(q)) path = 'search?q=' + encodeURIComponent(p.term || '') + '&limit=' + lim;
+  if (/^search/.test(q)) path = (p.entity === 'musicArtist' ? 'search/artist' : 'search') + '?q=' + encodeURIComponent(p.term || '') + '&limit=' + lim;
   else if (/^dza/.test(id)) path = 'artist/' + id.slice(3) + (p.entity === 'album' ? '/albums' : '/top') + '?limit=' + lim;
   else if (/^dzl/.test(id)) path = 'album/' + id.slice(3);
   else return cb(null); // an Apple id while Apple cannot be reached
   jsonp('https://api.deezer.com/' + path, function (r) {
     if (!r || r.error) return cb(null);
     var out;
-    if (/^dzl/.test(id)) out = ((r.tracks && r.tracks.data) || []).map(function (t) { t.artist = t.artist || r.artist; return dzTrack(t, r); });
+    if (/^search/.test(q) && p.entity === 'musicArtist') out = (r.data || []).map(function (a) { return { wrapperType: 'artist', artistId: 'dza' + a.id, artistName: a.name, artworkUrl100: a.picture_big || a.picture_medium || '' }; });
+    else if (/^dzl/.test(id)) out = ((r.tracks && r.tracks.data) || []).map(function (t) { t.artist = t.artist || r.artist; return dzTrack(t, r); });
     else if (/^dza/.test(id) && p.entity === 'album') out = (r.data || []).map(function (a) { return { wrapperType: 'collection', collectionId: 'dzl' + a.id, collectionName: a.title, artistName: '', artworkUrl100: a.cover_big || a.cover_medium || '', releaseDate: a.release_date || '' }; });
     else out = (r.data || []).filter(function (t) { return t && t.id && t.title && (!t.type || t.type === 'track'); }).map(function (t) { return dzTrack(t); });
     cb({ results: out });
@@ -3889,7 +3890,7 @@ function amPlay(s, list) {
     }, 12000);
   });
 }
-function amSearch(into, text, fallback) { // one request (Apple limits how often one address may ask); albums come from the songs
+function amSearch(into, text, fallback, onSongs) { // one request (Apple limits how often one address may ask); albums come from the songs
   var sec = el('div'); into.appendChild(sec); sec.appendChild(el('div', 'sec', 'Apple Music'));
   var wait = el('p', 'muted', 'Searching…'); sec.appendChild(wait);
   amGet('search?media=music&entity=song&limit=30&term=' + encodeURIComponent(text), function (r) {
@@ -3898,6 +3899,7 @@ function amSearch(into, text, fallback) { // one request (Apple limits how often
     if (!r) { if (sec.parentNode) sec.parentNode.removeChild(sec); if (fallback) fallback(); return; }
     var songs = (r.results || []).filter(function (x) { return x.trackId && x.trackName; });
     if (!mRows(sec, songs.map(amSong))) return sec.appendChild(el('p', 'muted', 'No songs found.'));
+    if (onSongs) onSongs(songs);
     var aSeen = {}, artists = songs.filter(function (x) { if (!x.artistId || aSeen[x.artistId]) return false; aSeen[x.artistId] = 1; return true; });
     var arow = el('div', 'row'), astrip = el('div', 'strip'); arow.appendChild(el('h2', '', 'Artists')); arow.appendChild(astrip); sec.appendChild(arow);
     artists.forEach(function (x) { amArtCard(astrip, x); });
@@ -3909,6 +3911,85 @@ function amSearch(into, text, fallback) { // one request (Apple limits how often
       c.onok = function () { amAlbum(x); }; strip.appendChild(c);
     });
   }, 15000);
+}
+// A pasted link (Spotify, Deezer, Apple Music, YouTube / YouTube Music): a song plays at once, an artist opens, an album opens
+function ytClean(t) { return String(t || '').replace(/\s*[\(\[][^\)\]]*(official|video|audio|lyric|visuali[sz]er|music|hd|4k|remaster)[^\)\]]*[\)\]]/ig, '').replace(/\s*\|.*$/, '').trim(); }
+console.assert(ytClean('Blinding Lights (Official Video)') === 'Blinding Lights' && ytClean('Song [Lyrics] | Label') === 'Song', 'ytClean');
+function findArtist(name, res) { // an artist known only by name: the catalog's best match opens
+  if (res) { res.innerHTML = ''; res.appendChild(el('p', 'muted', 'Opening ' + name + '…')); }
+  amGet('search?media=music&entity=musicArtist&limit=5&term=' + encodeURIComponent(name), function (r) {
+    var l = ((r && r.results) || []).filter(function (x) { return x.artistId && x.artistName; });
+    var x = l.filter(function (a) { return amNorm(a.artistName) === amNorm(name); })[0] || l[0];
+    if (res) res.innerHTML = '';
+    if (!x) { if (res) res.appendChild(el('p', 'muted', 'No artist found for "' + name + '".')); return; }
+    amArtist(x);
+  });
+}
+function musicLink(t, res) {
+  var u = String(t).trim().replace(/^spotify:(track|artist|album):(\w+)$/i, 'https://open.spotify.com/$1/$2'), m;
+  if (!/^https?:\/\//i.test(u)) return false;
+  function note(x) { res.innerHTML = ''; res.appendChild(el('p', 'muted', x)); }
+  function play(x) { var s = amSong(x); res.innerHTML = ''; mRows(res, [s]); playStation(s, [s]); toast('Playing ' + s.name); }
+  function byText(q, hint) { // only a title (and maybe an artist): search, play the best match, keep the others listed
+    res.innerHTML = '';
+    amSearch(res, q, null, function (songs) {
+      var want = amNorm(hint.title), who = amNorm(hint.artist);
+      var x = songs.filter(function (s) { var n = amNorm(s.trackName), a = amNorm(s.artistName); return (!want || n === want || n.indexOf(want) >= 0 || want.indexOf(n) >= 0) && (!who || a.indexOf(who) >= 0 || who.indexOf(a) >= 0); })[0] || songs[0];
+      if (x) { var s = amSong(x); playStation(s, [s]); toast('Playing ' + s.name); }
+    });
+  }
+  if ((m = /deezer\.com\/(?:[a-z]{2}\/)?(track|artist|album)\/(\d+)/i.exec(u))) {
+    note('Opening the Deezer link…');
+    jsonp('https://api.deezer.com/' + m[1] + '/' + m[2], function (r) {
+      if (!r || r.error) return note('Deezer did not answer for this link.');
+      if (m[1] === 'track') return play(dzTrack(r));
+      res.innerHTML = '';
+      if (m[1] === 'artist') return amArtist({ artistId: 'dza' + r.id, artistName: r.name, artworkUrl100: r.picture_big || '' });
+      amAlbum({ collectionId: 'dzl' + r.id, collectionName: r.title, artistName: (r.artist || {}).name || '', releaseDate: r.release_date || '' });
+    });
+    return true;
+  }
+  if ((m = /open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|artist|album)\/(\w+)/i.exec(u))) {
+    note('Opening the Spotify link…');
+    rawGet('https://open.spotify.com/oembed?url=' + encodeURIComponent('https://open.spotify.com/' + m[1] + '/' + m[2]), function (r) {
+      var name = r && r.title;
+      if (!name) return note('Spotify did not answer for this link.');
+      if (m[1] === 'artist') return findArtist(name, res);
+      if (m[1] === 'album') { res.innerHTML = ''; return amSearch(res, name); }
+      byText(name, { title: name }); // Spotify gives the title only: the most popular match plays
+    }, 10000);
+    return true;
+  }
+  if ((m = /music\.apple\.com\/(?:[a-z]{2}\/)?(song|album|artist)\/(?:([^\/?#]+)\/)?(\d+)/i.exec(u))) {
+    var kind = m[1], slug = decodeURIComponent(m[2] || '').replace(/-/g, ' '), id = m[3], ti = /[?&]i=(\d+)/.exec(u);
+    if (ti) { kind = 'song'; id = ti[1]; }
+    note('Opening the Apple Music link…');
+    amGet('lookup?id=' + id + (kind === 'album' ? '&entity=song' : ''), function (r) {
+      var x = r && r.results && r.results[0];
+      if (kind === 'artist') { if (x && x.artistId) { res.innerHTML = ''; return amArtist(x); } return findArtist(slug, res); }
+      if (kind === 'song' && x && x.trackId) return play(x);
+      if (kind === 'album' && x && x.collectionId) { res.innerHTML = ''; return amAlbum(x); }
+      // Apple did not answer (blocked on some networks): the name in the link finds it in the other catalog
+      if (m[1] === 'song' || ti) return byText(slug, { title: slug });
+      res.innerHTML = ''; amSearch(res, slug);
+    });
+    return true;
+  }
+  if ((m = /(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/)|youtu\.be\/)([\w-]{11})/i.exec(u))) {
+    note('Opening the YouTube link…');
+    rawGet('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + m[1]), function (r) {
+      if (!r || !r.title) return note('YouTube did not answer for this link.');
+      var topic = / - Topic$/i.test(r.author_name || ''), t = ytClean(r.title), a = String(r.author_name || '').replace(/\s*-\s*Topic$/i, '').replace(/VEVO$/i, '').trim(), d = t.split(/\s+[-–—]\s+/);
+      if (!topic && d.length > 1) { a = d[0]; t = d.slice(1).join(' - '); }
+      byText(a + ' ' + t, { title: t, artist: a });
+    }, 10000);
+    return true;
+  }
+  if ((m = /youtube\.com\/@([\w.-]+)/i.exec(u))) { findArtist(m[1].replace(/[._-]+/g, ' '), res); return true; }
+  if (/(deezer\.page\.link|link\.deezer\.com|spotify\.link)\//i.test(u)) { note('Short share links cannot be read here. Open the link once, then copy the full address (deezer.com/… or open.spotify.com/…).'); return true; }
+  if (/music\.youtube\.com\/(channel|browse)\//i.test(u)) { note('YouTube Music artist links do not include the name. Type the artist\'s name instead.'); return true; }
+  note('This link is not a song, album or artist link from Spotify, Apple Music, Deezer or YouTube.');
+  return true;
 }
 function amArtCard(strip, x) {
   var c = el('div', 'st f art'); c.appendChild(stArt({ name: x.artistName, favicon: /^https:\/\//.test(x.artworkUrl100 || '') ? x.artworkUrl100.replace('100x100bb', '300x300bb') : '' }));
@@ -4151,8 +4232,14 @@ function musicPage() {
   mAddonsBox(main);
   var catBox = el('div');
   var inp = el('input', 'srch f'), res = el('div'), timer = null;
-  inp.placeholder = 'Search songs, artists, albums…'; inp.setAttribute('autocomplete', 'off'); inp.style.marginTop = '8px';
-  inp.oninput = function () { clearTimeout(timer); timer = setTimeout(function () { var t = inp.value.trim(); res.innerHTML = ''; if (!t) return; amSearch(res, t, hasAd ? function () { mSearch(res, t); } : null); }, 350); };
+  inp.placeholder = 'Search songs, artists, albums… or paste a Spotify, Apple Music, Deezer or YouTube link'; inp.setAttribute('autocomplete', 'off'); inp.style.marginTop = '8px';
+  var lastLink = '';
+  inp.oninput = function () {
+    clearTimeout(timer);
+    var t0 = inp.value.trim();
+    if (/^(https?:\/\/|spotify:)/i.test(t0)) { if (t0 !== lastLink) { lastLink = t0; musicLink(t0, res); } return; } // a pasted link: no waiting
+    lastLink = '';
+    timer = setTimeout(function () { var t = inp.value.trim(); res.innerHTML = ''; if (!t) return; amSearch(res, t, hasAd ? function () { mSearch(res, t); } : null); }, 350); };
   main.appendChild(inp); main.appendChild(res);
   var mine = readJSON('musicArtists', []);
   musicHome(main);
