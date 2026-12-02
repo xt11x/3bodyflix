@@ -947,6 +947,30 @@ html:not(.tv) #foot{border-top:1px solid rgba(255,255,255,.08)}
 .getapp svg{width:20px;height:20px;vertical-align:-4px;margin-right:8px;fill:none;stroke:#fff;stroke-width:2.2}
 .mobile .getapp{font-size:14px;padding:11px 16px !important}
 html:not(.inmusic) #mbar{display:none !important}
+#lyrics{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:45;background:#0a0a10;overflow:hidden}
+#lyrics.on{display:block;-webkit-animation:fadeIn .3s ease both;animation:fadeIn .3s ease both}
+.ly-bg{position:absolute;top:-10%;left:-10%;right:-10%;bottom:-10%;background-size:cover;background-position:center;-webkit-filter:blur(60px) saturate(160%) brightness(.45);filter:blur(60px) saturate(160%) brightness(.45);-webkit-transform:scale(1.2);transform:scale(1.2)}
+.ly-head{position:relative;display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;padding:28px 40px 12px}
+.ly-head .st-art{width:64px;height:64px;border-radius:12px;-webkit-box-flex:0;flex:none}
+.ly-ht{-webkit-box-flex:1;flex:1;min-width:0;margin:0 16px}
+.ly-ht b{display:block;font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ly-ht small{display:block;color:rgba(255,255,255,.65);font-size:17px;margin-top:4px}
+.ly-body{position:absolute;top:110px;left:0;right:0;bottom:0;overflow-y:auto;padding:24vh 40px 40vh;-webkit-overflow-scrolling:touch}
+.ly-l{font-size:40px;font-weight:800;line-height:1.3;margin:0 0 22px;color:rgba(255,255,255,.32);cursor:pointer;border:0;padding:0;background:transparent;-webkit-transition:color .35s,-webkit-transform .35s;transition:color .35s,transform .35s;-webkit-transform-origin:left center;transform-origin:left center}
+.ly-l.past{color:rgba(255,255,255,.55)}
+.ly-l.now{color:#fff;-webkit-transform:scale(1.03);transform:scale(1.03)}
+.ly-l:hover{color:rgba(255,255,255,.8)}
+.ly-l.plain{color:#fff;font-size:30px;cursor:default}
+.ly-note{color:rgba(255,255,255,.7);font-size:22px}
+.mb-ly{font-size:15px;font-weight:700;padding:8px 12px !important;border-radius:10px;background:rgba(255,255,255,.1)}
+.mobile .ly-head{padding:16px 16px 8px}
+.mobile .ly-head .st-art{width:48px;height:48px}
+.mobile .ly-ht b{font-size:17px}
+.mobile .ly-ht small{font-size:13px}
+.mobile .ly-body{top:80px;padding:22vh 20px 45vh}
+.mobile .ly-l{font-size:26px;margin-bottom:16px}
+.mobile .ly-l.plain{font-size:20px}
+.mobile .mb-ly{font-size:12px;padding:6px 9px !important}
 </style>
 </head>
 <body>
@@ -978,11 +1002,11 @@ html:not(.inmusic) #mbar{display:none !important}
 <div id="dbg">v16 · no JS yet</div>
 <script>
 // Diagnostics for the TV: shows script errors on screen (old engines may reject newer syntax)
-window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v47 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
-document.getElementById('dbg').textContent = 'v47';
+window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v48 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
+document.getElementById('dbg').textContent = 'v48';
 </script>
 <script>
-var APP_VERSION = 'v47';
+var APP_VERSION = 'v48';
 if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 (function () {
   try {
@@ -1217,6 +1241,7 @@ function openTrailer(yt) {
   trailerEl.style.display = 'block'; closeBtn.style.display = 'block';
 }
 function back() {
+  if (typeof lyrEl !== 'undefined' && /\bon\b/.test(lyrEl.className)) { closeLyrics(); var tp = stack[stack.length - 1]; if (tp && tp._url) history.pushState(null, '', tp._url); return; }
   if (typeof qsb !== 'undefined' && qsOpen()) { closeQS(); var top = stack[stack.length - 1]; if (top && top._url) history.pushState(null, '', top._url); return; }
   if (trailerEl.style.display === 'block') { trailerEl.innerHTML = ''; trailerEl.style.display = 'none'; closeBtn.style.display = 'none'; return; }
   if (video.style.display === 'block') return closePlayer();
@@ -3267,38 +3292,14 @@ function qsItem(x, i) {
   qsList.appendChild(row);
 }
 
-// ---------- Music: live radio stations (radio-browser.info, free public directory of stations' own streams) ----------
-var RB = 'https://all.api.radio-browser.info/json/stations/search?hidebroken=true&limit=40&order=clickcount&reverse=true&';
+// ---------- Music: player shared by addon songs and Apple Music songs ----------
 var musicEl = document.createElement('audio'), mbar = el('div'), nowSt = null, stList = [], stFails = 0;
 musicEl.preload = 'none'; mbar.id = 'mbar'; document.body.appendChild(mbar);
-function rbGet(q, cb) { // only https streams play on an https site; drop repeats of the same station name
-  rawGet(RB + q, function (r) {
-    var seen = {};
-    cb((r || []).filter(function (s) { var k = String(s.name || '').trim().toLowerCase(); if (!k || seen[k] || !/^https:/.test(s.url_resolved || '')) return false; seen[k] = 1; return true; }));
-  }, 15000);
-}
 function stArt(s) {
   var a = el('div', 'st-art'), nm = String(s.name || '?').trim();
   a.appendChild(el('span', '', nm.charAt(0).toUpperCase()));
   if (/^https:/.test(s.favicon || '')) { var im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.src = s.favicon; im.onerror = function () { if (im.parentNode) im.parentNode.removeChild(im); }; a.appendChild(im); }
   return a;
-}
-function stRow(into, title, q) {
-  var row = el('div', 'row'), strip = el('div', 'strip');
-  row.appendChild(el('h2', '', title)); row.appendChild(strip); into.appendChild(row);
-  for (var k = 0; k < 6; k++) { var sk = el('div', 'st skw'); sk.appendChild(el('div', 'st-art sk')); strip.appendChild(sk); }
-  rbGet(q, function (list) {
-    strip.innerHTML = '';
-    if (!list.length) { if (row.parentNode) row.parentNode.removeChild(row); return; }
-    list.forEach(function (s) {
-      var c = el('div', 'st f' + (nowSt && nowSt.stationuuid === s.stationuuid ? ' on-air' : ''));
-      c.setAttribute('data-id', s.stationuuid || '');
-      c.appendChild(stArt(s)); c.appendChild(el('b', '', String(s.name).trim()));
-      c.appendChild(el('small', '', [s.country, String(s.tags || '').split(',')[0]].filter(Boolean).join(' · ')));
-      c.onok = function () { stFails = 0; playStation(s, list); };
-      strip.appendChild(c);
-    });
-  });
 }
 // ---------- music addons: the Eclipse addon protocol (manifest.json, /search, /stream/{id}, /album|/artist|/playlist/{id}) ----------
 // Eclipse requires addons to allow browsers (CORS), so the same addons work here. The listener installs them; we ship none.
@@ -3490,20 +3491,20 @@ function appBtn(into) { var b = ibtn('btn redbtn f getapp', 'download', 'Get the
 function musicPage() {
   clear('Music');
   var hasAd = mAddons().length;
-  main.appendChild(el('p', 'muted', hasAd ? 'Search the Apple Music catalog: songs play from your music addons. Live radio below.' : 'Search the Apple Music catalog (30-second previews), or add a music addon (Eclipse addons work) for full songs. Live radio below.'));
+  main.appendChild(el('p', 'muted', hasAd ? 'Search the Apple Music catalog: songs play from your music addons.' : 'Search the Apple Music catalog (30-second previews), or add a music addon (Eclipse addons work) for full songs.'));
   mAddonsBox(main);
   var catBox = el('div');
   var inp = el('input', 'srch f'), res = el('div'), timer = null;
-  inp.placeholder = 'Search songs, artists, albums, radio…'; inp.setAttribute('autocomplete', 'off'); inp.style.marginTop = '8px';
-  inp.oninput = function () { clearTimeout(timer); timer = setTimeout(function () { var t = inp.value.trim(); res.innerHTML = ''; if (!t) return; amSearch(res, t); if (hasAd) mSearch(res, t); stRow(res, 'Radio: “' + t + '”', 'name=' + encodeURIComponent(t)); }, 350); };
+  inp.placeholder = 'Search songs, artists, albums…'; inp.setAttribute('autocomplete', 'off'); inp.style.marginTop = '8px';
+  inp.oninput = function () { clearTimeout(timer); timer = setTimeout(function () { var t = inp.value.trim(); res.innerHTML = ''; if (!t) return; amSearch(res, t); if (hasAd) mSearch(res, t); }, 350); };
   main.appendChild(inp); main.appendChild(res); main.appendChild(catBox); mCatalogRows(catBox);
-  [['Iraq', 'countrycode=IQ'], ['Arabic hits', 'language=arabic&tag=pop'], ['Quran', 'tag=quran'], ['Top worldwide', ''], ['Chill & lofi', 'tag=lofi'], ['Jazz', 'tag=jazz']]
-    .forEach(function (r) { stRow(main, r[0], r[1]); });
   setFocus(inp);
 }
 var mHls = null;
 function playStation(s, list) {
+  var lyOpen = /\bon\b/.test(lyrEl.className);
   nowSt = s; stList = list || [s];
+  if (lyOpen) setTimeout(openLyrics, 0);
   if (s.am && !s.url_resolved) return amPlay(s, stList);
   if (mHls) { try { mHls.destroy(); } catch (e) {} mHls = null; }
   if (s.track && !s.url_resolved) {
@@ -3523,36 +3524,95 @@ function playStation(s, list) {
   renderBar();
   if ('mediaSession' in navigator) { // lock screen / headphones controls
     try {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: String(s.name).trim(), artist: s.country || (s.track ? '' : 'Live radio'), album: '3BodyFlix', artwork: /^https:/.test(s.favicon || '') ? [{ src: s.favicon }] : [] });
+      navigator.mediaSession.metadata = new MediaMetadata({ title: String(s.name).trim(), artist: s.country || '', album: '3BodyFlix', artwork: /^https:/.test(s.favicon || '') ? [{ src: s.favicon }] : [] });
       navigator.mediaSession.setActionHandler('nexttrack', function () { stepStation(1); });
       navigator.mediaSession.setActionHandler('previoustrack', function () { stepStation(-1); });
     } catch (e) {}
   }
 }
 function stepStation(d) { var i = stList.indexOf(nowSt); if (i >= 0 && stList.length > 1) playStation(stList[(i + d + stList.length) % stList.length], stList); }
-function stopMusic() { musicEl.pause(); musicEl.removeAttribute('src'); try { musicEl.load(); } catch (e) {} nowSt = null; renderBar(); }
+function stopMusic() { closeLyrics(); musicEl.pause(); musicEl.removeAttribute('src'); try { musicEl.load(); } catch (e) {} nowSt = null; renderBar(); }
+var lyrEl = el('div'), lyr = { key: '', lines: [], at: -1 };
+lyrEl.id = 'lyrics'; document.body.appendChild(lyrEl);
+function lrcParse(t) { // "[01:23.45] words" lines -> [{t: seconds, s: words}]
+  var out = [];
+  String(t || '').split(/\r?\n/).forEach(function (ln) {
+    var m = /^\s*\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/.exec(ln);
+    if (m) out.push({ t: +m[1] * 60 + +m[2], s: m[3] });
+  });
+  return out.sort(function (a, b) { return a.t - b.t; });
+}
+console.assert(lrcParse('[00:01.50] a\n[01:02.00] b').length === 2 && lrcParse('[01:02.00] b')[0].t === 62, 'lrcParse');
+function lyricsArtist(s) { return String(s.country || '').replace(/ · 30 s preview$/, ''); }
+function openLyrics() {
+  if (!nowSt) return;
+  var s = nowSt, key = s.stationuuid;
+  lyrEl.innerHTML = ''; lyrEl.className = 'on';
+  var bg = el('div', 'ly-bg'); if (s.favicon) bg.style.backgroundImage = 'url(' + JSON.stringify(s.favicon) + ')'; lyrEl.appendChild(bg);
+  var head = el('div', 'ly-head'), x = el('span', 'mb-b f'); x.innerHTML = ico('close'); x.onok = closeLyrics;
+  var ht = el('div', 'ly-ht'); ht.appendChild(el('b', '', s.name)); ht.appendChild(el('small', '', lyricsArtist(s)));
+  head.appendChild(stArt(s)); head.appendChild(ht); head.appendChild(x); lyrEl.appendChild(head);
+  var body = el('div', 'ly-body'); lyrEl.appendChild(body);
+  if (lyr.key === key) return drawLyrics(body);
+  body.appendChild(el('p', 'ly-note', 'Loading lyrics…'));
+  var q = 'artist_name=' + encodeURIComponent(lyricsArtist(s)) + '&track_name=' + encodeURIComponent(s.name) + (s.dur ? '&duration=' + s.dur : '');
+  rawGet('https://lrclib.net/api/get?' + q, function (r) {
+    if (nowSt !== s) return;
+    if (r && (r.syncedLyrics || r.plainLyrics)) return done(r);
+    rawGet('https://lrclib.net/api/search?q=' + encodeURIComponent(lyricsArtist(s) + ' ' + s.name), function (list) { // looser match
+      done((list || []).filter(function (x) { return x && (x.syncedLyrics || x.plainLyrics); })[0] || null);
+    }, 12000);
+  }, 12000);
+  function done(r) {
+    if (nowSt !== s) return;
+    lyr = { key: key, lines: r ? lrcParse(r.syncedLyrics) : [], plain: r ? String(r.plainLyrics || '') : '', at: -1, none: !r };
+    drawLyrics(body);
+  }
+}
+function drawLyrics(body) {
+  body.innerHTML = '';
+  if (lyr.none) return body.appendChild(el('p', 'ly-note', 'No lyrics found for this song.'));
+  if (!lyr.lines.length) { lyr.plain.split(/\n/).forEach(function (l) { body.appendChild(el('p', 'ly-l plain', l || ' ')); }); return; }
+  lyr.lines.forEach(function (l, i) {
+    var p = el('p', 'ly-l f', l.s || '♪'); p.setAttribute('data-i', i);
+    p.onok = function () { if (isFinite(musicEl.duration)) musicEl.currentTime = l.t; }; // tap a line to jump there
+    body.appendChild(p);
+  });
+  lyr.at = -1; syncLyrics();
+}
+function syncLyrics() {
+  if (!/\bon\b/.test(lyrEl.className) || !lyr.lines.length || !nowSt || lyr.key !== nowSt.stationuuid) return;
+  var t = musicEl.currentTime + 0.25, i = -1;
+  for (var k = 0; k < lyr.lines.length && lyr.lines[k].t <= t; k++) i = k;
+  if (i === lyr.at) return;
+  lyr.at = i;
+  [].forEach.call(lyrEl.querySelectorAll('.ly-l'), function (p) { var n = +p.getAttribute('data-i'); p.className = 'ly-l f' + (n === i ? ' now' : n < i ? ' past' : ''); });
+  var cur = lyrEl.querySelector('.ly-l.now');
+  if (cur) try { cur.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { cur.scrollIntoView(); }
+}
+function closeLyrics() { lyrEl.className = ''; lyrEl.innerHTML = ''; }
 function renderBar(note) {
   [].forEach.call(document.querySelectorAll('.st[data-id], .mt[data-id]'), function (c) { c.className = c.className.replace(/ on-air\b/g, '') + (nowSt && c.getAttribute('data-id') === nowSt.stationuuid ? ' on-air' : ''); });
   if (!nowSt) { mbar.className = ''; mbar.innerHTML = ''; return; }
   mbar.innerHTML = ''; mbar.className = 'on';
   var t = el('div', 'mb-t'), live = !musicEl.paused;
   t.appendChild(el('b', '', String(nowSt.name).trim()));
-  t.appendChild(el('small', '', note || (nowSt.track ? nowSt.country : (live ? 'LIVE' : 'Paused') + (nowSt.country ? ' · ' + nowSt.country : ''))));
-  if (nowSt.track) { var pg = el('div', 'mb-p'); pg.appendChild(el('i')); t.appendChild(pg); }
+  t.appendChild(el('small', '', note || nowSt.country));
+  var pg = el('div', 'mb-p'); pg.appendChild(el('i')); t.appendChild(pg);
   var pp = el('span', 'mb-b f'), nx = el('span', 'mb-b f'), x = el('span', 'mb-b f');
   pp.innerHTML = ico(live ? 'pause' : 'play'); pp.onok = function () { if (musicEl.paused) { var r = musicEl.play(); if (r && r['catch']) r['catch'](function () {}); } else musicEl.pause(); };
   nx.innerHTML = ico('next'); nx.onok = function () { stFails = 0; stepStation(1); };
   x.innerHTML = ico('close'); x.onok = stopMusic;
-  mbar.appendChild(stArt(nowSt)); mbar.appendChild(t); mbar.appendChild(pp); if (stList.length > 1) mbar.appendChild(nx); mbar.appendChild(x);
-  if (live && !nowSt.track) mbar.className += ' live';
+  var ly = el('span', 'mb-b mb-ly f', 'Lyrics'); ly.onok = openLyrics;
+  mbar.appendChild(stArt(nowSt)); mbar.appendChild(t); mbar.appendChild(ly); mbar.appendChild(pp); if (stList.length > 1) mbar.appendChild(nx); mbar.appendChild(x);
 }
 musicEl.onplaying = musicEl.onpause = function () { renderBar(); };
-musicEl.onended = function () { if (nowSt && nowSt.track) stepStation(1); }; // songs run on to the next one
-musicEl.ontimeupdate = function () { var b = mbar.querySelector('.mb-p i'), d = musicEl.duration; if (b && isFinite(d) && d > 0) b.style.width = (musicEl.currentTime / d * 100) + '%'; };
+musicEl.onended = function () { if (nowSt) stepStation(1); }; // songs run on to the next one
+musicEl.ontimeupdate = function () { syncLyrics(); var b = mbar.querySelector('.mb-p i'), d = musicEl.duration; if (b && isFinite(d) && d > 0) b.style.width = (musicEl.currentTime / d * 100) + '%'; };
 musicEl.onerror = function () { // a dead station: move on to the next one (at most a few times in a row)
   if (!nowSt || (!musicEl.getAttribute('src') && !nowSt.track)) return;
-  if (++stFails > 4 || stList.length < 2) { renderBar(nowSt.track ? 'This song cannot be played' : 'This station is offline'); return; }
-  renderBar(nowSt.track ? 'Could not play this song — next…' : 'Offline — trying the next station…'); setTimeout(function () { stepStation(1); }, 700);
+  if (++stFails > 4 || stList.length < 2) { renderBar('This song cannot be played'); return; }
+  renderBar('Could not play this song — next…'); setTimeout(function () { stepStation(1); }, 700);
 };
 
 // ---------- top bar ----------
