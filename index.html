@@ -1325,6 +1325,7 @@ html.desk.inmusic.mbon #main{padding-top:104px !important}
 .chfav .ic{width:18px;height:18px}
 .chfav.fon svg{fill:#ffd54a;stroke:#ffd54a}
 .mobile .chfav{opacity:1;width:28px;height:28px}
+.tdchip{background:rgba(255,255,255,.1) !important;border-color:rgba(255,255,255,.4) !important}
 </style>
 </head>
 <body>
@@ -1356,11 +1357,11 @@ html.desk.inmusic.mbon #main{padding-top:104px !important}
 <div id="dbg">v16 · no JS yet</div>
 <script>
 // Diagnostics for the TV: shows script errors on screen (old engines may reject newer syntax)
-window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v62 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
-document.getElementById('dbg').textContent = 'v62';
+window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v63 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
+document.getElementById('dbg').textContent = 'v63';
 </script>
 <script>
-var APP_VERSION = 'v62';
+var APP_VERSION = 'v63';
 var IN_APP = /^3bodyflix$|\.3bodyflix\.local$/.test(location.hostname) || /3BodyFlixApp/.test(navigator.userAgent);
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_APP) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 (function () {
@@ -4351,9 +4352,10 @@ var ITUNES = 'https://itunes.apple.com/';
 // Apple's server is blocked or very slow on some networks (and refuses some phones): after one slow answer the rest
 // of the visit uses Deezer's public catalog, translated to Apple's shape so every music page works the same
 var amSlow = false; try { amSlow = sessionStorage.amSlow === '1'; } catch (e) {}
-function amGet(q, cb) { // Spotify (when connected) first for searches, then Apple, then Deezer
+function amGet(q, cb) { // Tidal / Spotify (when connected) first for song searches, then Apple, then Deezer
   var id = /[?&]id=([^&]+)/.exec(q);
   if (id && /^sp/.test(id[1])) return spGet(q, cb);
+  if (tdOn() && /^search/.test(q) && !/entity=musicArtist/.test(q)) return tdGet(q, function (r) { if (r && r.results && r.results.length) return cb(r); spOn() ? spGet(q, function (s) { if (s && s.results && s.results.length) return cb(s); appleOrDeezer(q, cb); }) : appleOrDeezer(q, cb); });
   if (spOn() && /^search/.test(q)) return spGet(q, function (r) { if (r && r.results && r.results.length) return cb(r); appleOrDeezer(q, cb); });
   appleOrDeezer(q, cb);
 }
@@ -4435,6 +4437,76 @@ function spGet(q, cb) { // Spotify's catalog in Apple's shape. Spotify caps sear
     spApi('/search?type=track&limit=10&q=' + encodeURIComponent('artist:"' + a.name + '"'), tracks);
   });
   cb(null);
+}
+// ---------- Tidal catalog (TIDAL Developer Platform, the listener's own app: client credentials kept on this device) ----------
+function tdOn() { return !!(localStorage.tdId && localStorage.tdSecret); }
+var tdWait = null;
+function tdToken(cb) {
+  var t = null; try { t = JSON.parse(localStorage.tdTok || 'null'); } catch (e) {}
+  if (t && t.exp > new Date().getTime() + 60000) return cb(t.access);
+  if (tdWait) return tdWait.push(cb);
+  tdWait = [cb];
+  function fin(a) { var w = tdWait; tdWait = null; w.forEach(function (f) { f(a); }); }
+  var x = new XMLHttpRequest(); x.open('POST', 'https://auth.tidal.com/v1/oauth2/token'); x.timeout = 15000;
+  x.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+  x.setRequestHeader('Authorization', 'Basic ' + btoa(localStorage.tdId + ':' + localStorage.tdSecret));
+  x.onload = function () {
+    var r = null; try { r = JSON.parse(x.responseText); } catch (e) {}
+    if (!r || !r.access_token) return fin(null);
+    localStorage.tdTok = JSON.stringify({ access: r.access_token, exp: new Date().getTime() + (r.expires_in || 3600) * 1000 }); fin(r.access_token);
+  };
+  x.onerror = x.ontimeout = function () { fin(null); };
+  x.send('grant_type=client_credentials');
+}
+function tdApi(path, cb) {
+  tdToken(function (tok) {
+    if (!tok) return cb(null);
+    var x = new XMLHttpRequest(); x.open('GET', 'https://openapi.tidal.com/v2' + path); x.timeout = 15000;
+    x.setRequestHeader('Accept', 'application/vnd.api+json'); x.setRequestHeader('Authorization', 'Bearer ' + tok);
+    x.onload = function () { var r = null; try { r = JSON.parse(x.responseText); } catch (e) {} if (x.status === 401) localStorage.removeItem('tdTok'); cb(x.status < 300 ? r : null); };
+    x.onerror = x.ontimeout = function () { cb(null); };
+    x.send();
+  });
+}
+function tdGet(q, cb) { // Tidal's search; every song's ISRC then brings its cover, artist and album from Deezer (so artist and album pages work)
+  var term = decodeURIComponent(((/[?&]term=([^&]*)/.exec(q)) || [])[1] || '');
+  tdApi('/searchResults?countryCode=US&include=tracks&filter%5Bquery%5D=' + encodeURIComponent(term), function (r) {
+    var d = r && r.data, sr = d && (d.length ? d[0] : d), rel = sr && sr.relationships && sr.relationships.tracks, inc = (r && r.included) || [];
+    var tracks = ((rel && rel.data) || []).map(function (ref) { return inc.filter(function (i) { return i.type === 'tracks' && i.id === ref.id; })[0]; })
+      .filter(function (t) { return t && t.attributes && t.attributes.isrc; }).slice(0, 20);
+    if (!tracks.length) return cb(null);
+    var out = [], left = tracks.length;
+    tracks.forEach(function (t, i) {
+      jsonp('https://api.deezer.com/track/isrc:' + encodeURIComponent(t.attributes.isrc), function (z) {
+        if (z && z.id && !z.error) out[i] = dzTrack(z);
+        if (--left === 0) cb({ results: out.filter(Boolean), _src: 'Tidal' });
+      }, 8000);
+    });
+  });
+}
+function tdBox(into) { // Music page: connect / disconnect Tidal
+  var box = el('div', 'spbox'); into.appendChild(box);
+  if (tdOn()) { var c = el('span', 'chip f tdchip', 'Tidal connected  ✕'); c.onok = function () { if (!confirm('Disconnect Tidal on this device?')) return; ['tdId', 'tdSecret', 'tdTok'].forEach(function (k) { localStorage.removeItem(k); }); musicPage(); }; box.appendChild(c); return; }
+  var open = el('span', 'chip f tdchip', '+ Connect Tidal'), form = el('div', 'sphelp'); form.style.display = 'none';
+  open.onok = function () { form.style.display = form.style.display === 'none' ? '' : 'none'; };
+  form.appendChild(el('p', 'muted', 'Search Tidal\'s catalog here (songs play from your music addons). Tidal asks for your own free developer app; its keys stay on this device only.'));
+  ['Open developer.tidal.com, sign in with your Tidal account and create an app (Dashboard › Create app).', 'Copy the app\'s Client ID and Client Secret below, then press Connect.']
+    .forEach(function (t, i) { form.appendChild(el('div', 'spstep', (i + 1) + '. ' + t)); });
+  var id = el('input', 'fin f'), sec = el('input', 'fin f'), err = el('div', 'autherr'), go = el('div', 'wbtn f', 'Connect Tidal');
+  id.placeholder = 'Client ID'; sec.placeholder = 'Client Secret'; sec.type = 'password';
+  [id, sec].forEach(function (x) { x.setAttribute('autocapitalize', 'none'); x.setAttribute('autocomplete', 'off'); x.spellcheck = false; });
+  go.onok = function () {
+    var a = id.value.trim(), b = sec.value.trim();
+    if (!a || !b) { err.textContent = 'Paste both the Client ID and the Client Secret.'; return; }
+    localStorage.tdId = a; localStorage.tdSecret = b; localStorage.removeItem('tdTok'); err.style.color = ''; err.textContent = 'Checking…';
+    tdToken(function (tok) {
+      if (tok) { toast('Tidal connected'); return musicPage(); }
+      ['tdId', 'tdSecret'].forEach(function (k) { localStorage.removeItem(k); });
+      err.textContent = 'Tidal did not accept these keys (or could not be reached). Check them on developer.tidal.com.';
+    });
+  };
+  form.appendChild(id); form.appendChild(sec); form.appendChild(err); form.appendChild(go);
+  box.appendChild(open); box.appendChild(form);
 }
 function spBox(into) { // Music page: connect / disconnect Spotify
   var box = el('div', 'spbox');
@@ -4558,7 +4630,11 @@ function amSearch(into, text, fallback, onSongs) { // the catalog's songs, most 
   function draw() {
     if (wait.parentNode) wait.parentNode.removeChild(wait);
     var songs = ((cat && cat.results) || []).filter(function (x) { return x.trackId && x.trackName; }), src = cat && cat._src ? cat._src : amSlow ? 'Deezer' : 'Apple Music';
-    if (songs.length < 3 && dz.length) { songs = dz.filter(function (t) { return t && t.id && t.title; }).map(function (t) { return dzTrack(t); }); src = 'Deezer'; } // a typo or a rare song
+    if (songs.length < 3 && dz.length) { // a typo or a rare song: Deezer's matches join (after the catalog's own)
+      if (!songs.length) src = 'Deezer';
+      var have = {}; songs.forEach(function (x) { have[amNorm(x.trackName) + '|' + amNorm(x.artistName)] = 1; });
+      songs = songs.concat(dz.filter(function (t) { return t && t.id && t.title && !have[amNorm(t.title) + '|' + amNorm(t.artist && t.artist.name)]; }).map(function (t) { return dzTrack(t); }));
+    }
     if (!songs.length) { if (sec.parentNode) sec.parentNode.removeChild(sec); if (fallback) fallback(); return; }
     var rank = {}, q = amNorm(text);
     dz.forEach(function (t) { var k = amNorm(t.title) + '|' + amNorm(t.artist && t.artist.name); if (!(k in rank)) rank[k] = +t.rank || 0; });
@@ -5072,7 +5148,7 @@ function musicPage() {
   clear('Music');
   var hasAd = mAddons().length;
   main.appendChild(el('p', 'muted', hasAd ? 'Search the Apple Music catalog: songs play from your music addons.' : 'Search the Apple Music catalog (30-second previews), or add a music addon (Eclipse addons work) for full songs.'));
-  mAddonsBox(main); spBox(main);
+  mAddonsBox(main); spBox(main); tdBox(main);
   var catBox = el('div');
   var inp = el('input', 'srch f'), res = el('div'), timer = null;
   inp.placeholder = 'Search songs, artists, albums… or paste a Spotify, Apple Music, Deezer or YouTube link'; inp.setAttribute('autocomplete', 'off'); inp.style.marginTop = '8px';
