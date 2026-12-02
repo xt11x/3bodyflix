@@ -1302,6 +1302,29 @@ html.desk.inmusic #main{padding-left:440px !important}
 html.desk #mbar.on{top:20px;bottom:auto;left:440px;right:30px;width:auto;border-radius:18px;padding:10px 16px}
 html.desk.inmusic.mbon #main{padding-top:104px !important}
 .mobile .mb-pv,.mobile .mb-q{display:none}
+/* v62: settings, favorites */
+.setw{display:-webkit-box;display:flex;-webkit-box-align:start;align-items:flex-start;max-width:1250px}
+.set-nav{-webkit-box-flex:0;flex:none;width:240px;margin-right:34px;position:-webkit-sticky;position:sticky;top:20px}
+.set-i{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;padding:12px 16px;margin-bottom:4px;border-radius:12px;border-left:3px solid transparent;cursor:pointer;font-size:18px}
+.set-i .ic{width:20px;height:20px;margin-right:12px}
+.set-i.sel{background:rgba(255,255,255,.07);border-left-color:#e50914}
+.set-i.on,.set-i:hover{background:rgba(255,255,255,.11)}
+.set-b{-webkit-box-flex:1;flex:1;min-width:0;padding:6px 28px 28px;border-radius:20px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+.set-h{margin:18px 0 4px}
+.set-l{margin:22px 0 8px;font-weight:700;color:#d6d6dc}
+.set-chips .chip{margin:0 8px 8px 0}
+.set-b .trow{max-width:760px}
+.mobile .setw{display:block}
+.mobile .set-nav{width:auto;position:static;display:-webkit-box;display:flex;overflow-x:auto;margin:0 0 12px;scrollbar-width:none}
+.mobile .set-i{-webkit-box-flex:0;flex:none;margin:0 6px 0 0;border-left:0;border-bottom:3px solid transparent;border-radius:10px 10px 0 0;font-size:15px;padding:10px 12px}
+.mobile .set-i.sel{border-bottom-color:#e50914}
+.mobile .set-b{padding:4px 14px 18px}
+.st,.ch{position:relative}
+.chfav{position:absolute;top:8px;right:8px;z-index:2;width:34px;height:34px;border-radius:50%;display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center;background:rgba(0,0,0,.6);opacity:0;-webkit-transition:opacity .2s;transition:opacity .2s;cursor:pointer}
+.st:hover .chfav,.ch:hover .chfav,.st.on .chfav,.ch.on .chfav,.chfav.on,.chfav.fon{opacity:1}
+.chfav .ic{width:18px;height:18px}
+.chfav.fon svg{fill:#ffd54a;stroke:#ffd54a}
+.mobile .chfav{opacity:1;width:28px;height:28px}
 </style>
 </head>
 <body>
@@ -1333,11 +1356,11 @@ html.desk.inmusic.mbon #main{padding-top:104px !important}
 <div id="dbg">v16 · no JS yet</div>
 <script>
 // Diagnostics for the TV: shows script errors on screen (old engines may reject newer syntax)
-window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v61 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
-document.getElementById('dbg').textContent = 'v61';
+window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v62 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
+document.getElementById('dbg').textContent = 'v62';
 </script>
 <script>
-var APP_VERSION = 'v61';
+var APP_VERSION = 'v62';
 var IN_APP = /^3bodyflix$|\.3bodyflix\.local$/.test(location.hostname) || /3BodyFlixApp/.test(navigator.userAgent);
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_APP) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 (function () {
@@ -2283,6 +2306,24 @@ function tvPlay(ad, ch) { // a channel: the addon's streams, the first one a bro
     playLive(s.url, ch.name);
   });
 }
+function tvFavs() { return readJSON('tvFavs', []); }
+function favStar(card, item) { // ★ on a channel keeps it in Favorites at the top of Live TV
+  var on = tvFavs().some(function (x) { return x.k === item.k; }), b = el('span', 'chfav f' + (on ? ' fon' : '')); b.innerHTML = ico('star'); b.title = 'Favorite';
+  b.onok = function () {
+    var l = tvFavs(), had = l.some(function (x) { return x.k === item.k; });
+    l = l.filter(function (x) { return x.k !== item.k; }); if (!had) l.unshift(item);
+    localStorage.tvFavs = JSON.stringify(l.slice(0, 100)); syncSoon(); toast(had ? 'Removed from favorites' : 'Added to favorites'); b.className = 'chfav f' + (had ? '' : ' fon');
+  };
+  card.appendChild(b);
+}
+function favRow(into) {
+  var l = tvFavs(); if (!l.length) return;
+  var row = el('div', 'row'), strip = el('div', 'strip'); row.appendChild(el('h2', '', 'Favorites')); row.appendChild(strip); into.appendChild(row);
+  l.forEach(function (x) {
+    var c = el('div', 'st f'); c.appendChild(stArt({ name: x.name, favicon: /^https:/.test(x.logo || '') ? x.logo : '' })); c.appendChild(el('b', '', x.name));
+    c.onok = function () { if (x.url) playLive(x.url, x.name); else tvPlay(x.ad, x.ch); }; favStar(c, x); strip.appendChild(c);
+  });
+}
 function tvRows(into) {
   tvAddons().forEach(function (ad) {
     ad.cats.forEach(function (c) {
@@ -2296,7 +2337,7 @@ function tvRows(into) {
         metas.forEach(function (x) {
           var ch = { id: String(x.id), type: String(x.type || c.type), name: String(x.name) }, img = isHttp(x.logo) ? x.logo : isHttp(x.poster) ? x.poster : '';
           var card = el('div', 'st f'); card.appendChild(stArt({ name: ch.name, favicon: /^https:/.test(img) ? img : '' })); card.appendChild(el('b', '', ch.name));
-          card.onok = function () { tvPlay(ad, ch); }; strip.appendChild(card);
+          card.onok = function () { tvPlay(ad, ch); }; favStar(card, { k: ad.id + '|' + ch.id, name: ch.name, logo: img, ad: { id: ad.id, name: ad.name, base: ad.base }, ch: ch }); strip.appendChild(card);
         });
       });
     });
@@ -2320,6 +2361,7 @@ function tvAddonsBox(into) {
 function m3uHome() {
   if (!nativeHls()) loadHlsLib(function () {}); // ready before the first channel is opened
   clear('Live TV');
+  favRow(main);
   tvAddonsBox(main); var tvBox = el('div'); main.appendChild(tvBox); tvRows(tvBox);
   main.appendChild(el('div', 'sec', 'Playlists'));
   main.appendChild(el('p', 'muted', 'Add the channel playlist (M3U / M3U8 link or file) from your TV provider. Its channels show up here, grouped like a guide. Saved on this device only.'));
@@ -2438,7 +2480,7 @@ function m3uView(name, entries) {
         var c = el('div', 'ch f'), img = el('img');
         if (isHttp(e.logo)) img.src = e.logo;
         c.appendChild(img); c.appendChild(el('div', '', e.name));
-        c.onok = function () { playLive(e.url, e.name); };
+        c.onok = function () { playLive(e.url, e.name); }; favStar(c, { k: e.url, name: e.name, logo: e.logo || '', url: e.url });
         strip.appendChild(c); first = first || c;
       });
     });
@@ -2470,7 +2512,7 @@ function setAuth(token, user) {
   else { localStorage.removeItem('authToken'); localStorage.removeItem('authUser'); }
 }
 function readJSON(k, d) { try { return JSON.parse(localStorage[k]) || d; } catch (e) { return d; } }
-var SYNC_KEYS = ['addons', 'musicAddons', 'tvAddons', 'm3u', 'likedSongs', 'musicArtists', 'homeCats', 'musicPlaylists']; // account-wide: movie, music and TV addons, playlists
+var SYNC_KEYS = ['addons', 'musicAddons', 'tvAddons', 'm3u', 'likedSongs', 'musicArtists', 'homeCats', 'musicPlaylists', 'tvFavs']; // account-wide: movie, music and TV addons, playlists
 function syncPayload() {
   var ps = profilesList(), data = {};
   ps.forEach(function (p) { data[p.id] = { cw: readJSON('p:' + p.id + ':cw', []), list: readJSON('p:' + p.id + ':list', []), hist: readJSON('p:' + p.id + ':hist', []), seen: readJSON('p:' + p.id + ':seen', {}) }; });
@@ -3123,58 +3165,82 @@ function devPage() { // only for the 3body account: addons every user gets, next
   var sv = el('div', 'wbtn f', 'Save again'); sv.onok = devSave; main.appendChild(sv);
   setFocus(first);
 }
-function settings() {
-  clear('Settings — Addons');
-  if (isDev()) { var dv = ibtn('btn redbtn f', 'gear', 'Dev — addons for everyone'); dv.onok = function () { show(devPage, '/dev', 'Dev'); }; main.appendChild(dv); }
-  var ver = el('p', 'muted', 'Version ' + APP_VERSION + ' · if this looks old, pull down to refresh the page.'); ver.style.fontSize = '0.8em'; main.appendChild(ver);
-  main.appendChild(el('p', 'muted', 'Paste a Stremio addon manifest URL (…/manifest.json). It must return direct http(s) streams.'));
-  var inp = el('input', 'f'); inp.placeholder = 'https://…/manifest.json';
-  var add = el('button', 'f', 'Add');
-  inp.onok = add.onok = function () {
-    var u = inp.value.trim();
-    if (!isHttp(u)) return alert('URL must start with http:// or https://');
-    var a = myAddons(); if (a.indexOf(u) < 0) a.push(u); saveAddons(a); settings();
-  };
-  main.appendChild(inp); main.appendChild(add);
-  function catToggle(u) {
-    var on = homeCats().indexOf(u) >= 0, t = el('span', 'chip f hcat' + (on ? ' sel' : ''), on ? 'Its catalogs are on Home ✓' : 'Show its catalogs on Home');
-    t.onok = function () { var l = homeCats().filter(function (x) { return x !== u; }); if (!on) l.push(u); localStorage.homeCats = JSON.stringify(l); syncSoon(); settings(); };
-    main.appendChild(t);
-  }
-  myAddons().forEach(function (u, idx) {
-    var it = ibtn('item', 'trash', u); it.onok = function () { var a = myAddons(); a.splice(idx, 1); saveAddons(a); settings(); }; main.appendChild(it);
-    catToggle(u);
+var setSec = 'addons';
+function applySize() { var s = (+localStorage.uiSize || 100) / 100; try { document.body.style.zoom = s === 1 ? '' : String(s); } catch (e) {} } // Settings › Appearance › Interface size
+function settings() { // VyseTV-style: sections on the left, the chosen one on the right
+  clear('Settings');
+  var wrap = el('div', 'setw'), nav = el('div', 'set-nav'), body = el('div', 'set-b'), first = null;
+  wrap.appendChild(nav); wrap.appendChild(body); main.appendChild(wrap);
+  [['account', 'user', 'Account'], ['appearance', 'grid', 'Appearance'], ['addons', 'plus', 'Addons'], ['playback', 'play', 'Playback'], ['apps', 'download', 'Apps'], ['about', 'info', 'About']].forEach(function (s) {
+    if (s[0] === 'apps' && (IS_TV || IN_APP)) return;
+    var b = ibtn('set-i' + (setSec === s[0] ? ' sel' : ''), s[1], s[2]); b.onok = function () { setSec = s[0]; settings(); }; nav.appendChild(b); if (setSec === s[0]) first = b;
   });
-  gl('addons').forEach(function (u) { if (myAddons().indexOf(u) >= 0) return; main.appendChild(el('div', 'item', u + '  (added for everyone)')); catToggle(u); });
-  main.appendChild(el('div', 'sec', 'Choosing the source'));
-  var mode = localStorage.srcMode === 'manual' ? 'manual' : 'auto', wantQ = localStorage.srcQ || 'best', mr = el('div');
-  [['auto', 'Automatic'], ['manual', 'I choose']].forEach(function (o) { var c = el('span', 'chip f' + (mode === o[0] ? ' sel' : ''), o[1]); c.onok = function () { localStorage.srcMode = o[0]; settings(); }; mr.appendChild(c); });
-  main.appendChild(mr);
-  main.appendChild(el('p', 'muted', mode === 'auto' ? 'Play starts at once on the fastest source, on this quality when the addons have it:' : 'After you press Play, the sources load and you pick the quality and the source.'));
-  if (mode === 'auto') {
-    var qr = el('div');
-    [['best', 'Best'], ['4K', '4K'], ['1080P', '1080p'], ['720P', '720p'], ['480P', '480p']].forEach(function (o) { var c = el('span', 'chip f' + (wantQ === o[0] ? ' sel' : ''), o[1]); c.onok = function () { localStorage.srcQ = o[0]; settings(); }; qr.appendChild(c); });
-    main.appendChild(qr);
-  }
-  if (!IS_TV && !IN_APP) { main.appendChild(el('div', 'sec', 'The 3BodyFlix app')); appBtn(main); }
-  main.appendChild(el('div', 'sec', 'iPhone converter'));
-  main.appendChild(el('p', 'muted', 'Plays MKV titles inside the site on iPhone. Start the converter on your computer (converter/start.cmd), then type the code it shows here once.'));
-  var ci = el('input', 'fin f'), cs = el('div', 'autherr'), cb = el('div', 'wbtn f', CONV_CODE ? 'Check / change code' : 'Save code');
-  ci.placeholder = 'Converter code (8 letters and numbers)'; ci.value = CONV_CODE; ci.setAttribute('autocapitalize', 'none'); ci.setAttribute('autocomplete', 'off');
-  function check() {
-    cs.style.color = ''; cs.textContent = 'Checking…';
-    convFind(function (b) {
-      if (!b) return (cs.textContent = CONV_CODE ? 'Code saved. The converter is not online right now (start it on your computer).' : '');
-      rawGet(b + '/ping?k=' + encodeURIComponent(CONV_CODE), function (r) {
-        cs.style.color = r && r.paired ? '#5ad17a' : '';
-        cs.textContent = r && r.paired ? 'Connected. MKV titles will play inside the site.' : r ? 'The converter is online, but this code is wrong.' : 'Code saved. The converter is not reachable right now.';
-      }, 8000);
+  function h2(t, sub) { body.appendChild(el('h2', 'set-h', t)); if (sub) body.appendChild(el('p', 'muted', sub)); }
+  function label(t) { body.appendChild(el('div', 'set-l', t)); }
+  function toggle(title, text, on, flip) { var r = el('div', 'trow'), t = el('div', 'ttxt'), sw = el('span', 'sw f' + (on ? ' yes' : '')); t.appendChild(el('b', '', title)); t.appendChild(el('small', '', text)); sw.onok = function () { flip(); settings(); }; r.appendChild(sw); r.appendChild(t); body.appendChild(r); }
+  function chips(opts, cur, set) { var d = el('div', 'set-chips'); opts.forEach(function (o) { var c = el('span', 'chip f' + (cur === o[0] ? ' sel' : ''), o[1]); c.onok = function () { set(o[0]); settings(); }; d.appendChild(c); }); body.appendChild(d); }
+  if (setSec === 'account') {
+    h2('Account', AUTH.user ? 'Signed in as @' + AUTH.user.username + '. Profiles, lists, progress, addons and playlists follow your account to every device.' : 'Not signed in. Sign in to keep profiles, addons and playlists on every device.');
+    var a1 = ibtn('btn', 'user', AUTH.user ? 'Account and password' : 'Sign in'); a1.onok = function () { if (AUTH.user) show(accountPage, '/account', 'Account'); else show(authPage('in'), '/login', 'Sign In'); }; body.appendChild(a1);
+    var a2 = ibtn('chip', 'pencil', 'Manage profiles'); a2.onok = function () { managing = true; show(profilesPage, '/profiles', 'Profiles'); }; body.appendChild(a2);
+    if (isDev()) { label('Dev'); var dv = ibtn('btn redbtn', 'gear', 'Dev — addons and avatars for everyone'); dv.onok = function () { show(devPage, '/dev', 'Dev'); }; body.appendChild(dv); }
+  } else if (setSec === 'appearance') {
+    h2('Appearance', 'How things look on this device.');
+    label('Interface size');
+    chips([['75', '75%'], ['85', '85%'], ['100', '100%'], ['115', '115%'], ['130', '130%'], ['150', '150%']], localStorage.uiSize || '100', function (v) { localStorage.uiSize = v; applySize(); });
+    body.appendChild(el('p', 'muted', 'Everything bigger or smaller. Smaller fits more on a laptop; bigger reads better on a TV across the room.'));
+  } else if (setSec === 'addons') {
+    h2('Addons', 'Paste a Stremio addon link (…/manifest.json). Music and Live TV addons are added in their own sections.');
+    var inp = el('input', 'fin f'), add = el('div', 'wbtn f', 'Add addon'); inp.placeholder = 'https://…/manifest.json';
+    inp.onok = add.onok = function () {
+      var u = inp.value.trim();
+      if (!isHttp(u)) return alert('URL must start with http:// or https://');
+      var a = myAddons(); if (a.indexOf(u) < 0) a.push(u); saveAddons(a); settings();
+    };
+    body.appendChild(inp); body.appendChild(add);
+    var catToggle = function (u) {
+      var on = homeCats().indexOf(u) >= 0, t = el('span', 'chip f hcat' + (on ? ' sel' : ''), on ? 'Its catalogs are on Home ✓' : 'Show its catalogs on Home');
+      t.onok = function () { var l = homeCats().filter(function (x) { return x !== u; }); if (!on) l.push(u); localStorage.homeCats = JSON.stringify(l); syncSoon(); settings(); };
+      body.appendChild(t);
+    };
+    label('Your addons');
+    myAddons().forEach(function (u, idx) {
+      var it = ibtn('item', 'trash', u); it.onok = function () { var a = myAddons(); a.splice(idx, 1); saveAddons(a); settings(); }; body.appendChild(it);
+      catToggle(u);
     });
+    gl('addons').forEach(function (u) { if (myAddons().indexOf(u) >= 0) return; body.appendChild(el('div', 'item', u + '  (added for everyone)')); catToggle(u); });
+    first = first || inp;
+  } else if (setSec === 'playback') {
+    h2('Playback', 'How films and episodes start. Saved on this device.');
+    var auto = localStorage.srcMode !== 'manual';
+    toggle('Streaming mode', auto ? 'On: Play starts at once on the fastest source.' : 'Off: after Play, the sources load and you pick the quality and the source.', auto, function () { localStorage.srcMode = auto ? 'manual' : 'auto'; });
+    if (auto) { label('Start on this quality when the addons have it'); chips([['best', 'Best'], ['4K', '4K'], ['1080P', '1080p'], ['720P', '720p'], ['480P', '480p']], localStorage.srcQ || 'best', function (v) { localStorage.srcQ = v; }); }
+    toggle('Auto next episode', 'Play the next episode when one ends.', localStorage.autoNext !== '0', function () { localStorage.autoNext = localStorage.autoNext === '0' ? '1' : '0'; });
+    label('iPhone converter');
+    body.appendChild(el('p', 'muted', 'Plays MKV titles inside the site on iPhone. Start the converter on your computer (converter/start.cmd), then type the code it shows here once.'));
+    var ci = el('input', 'fin f'), cs = el('div', 'autherr'), cb = el('div', 'wbtn f', CONV_CODE ? 'Check / change code' : 'Save code');
+    ci.placeholder = 'Converter code (8 letters and numbers)'; ci.value = CONV_CODE; ci.setAttribute('autocapitalize', 'none'); ci.setAttribute('autocomplete', 'off');
+    var check = function () {
+      cs.style.color = ''; cs.textContent = 'Checking…';
+      convFind(function (b) {
+        if (!b) return (cs.textContent = CONV_CODE ? 'Code saved. The converter is not online right now (start it on your computer).' : '');
+        rawGet(b + '/ping?k=' + encodeURIComponent(CONV_CODE), function (r) {
+          cs.style.color = r && r.paired ? '#5ad17a' : '';
+          cs.textContent = r && r.paired ? 'Connected. MKV titles will play inside the site.' : r ? 'The converter is online, but this code is wrong.' : 'Code saved. The converter is not reachable right now.';
+        }, 8000);
+      });
+    };
+    cb.onok = function () { CONV_CODE = ci.value.trim().toLowerCase(); try { if (CONV_CODE) localStorage.convCode = CONV_CODE; else localStorage.removeItem('convCode'); } catch (e) {} check(); };
+    body.appendChild(ci); body.appendChild(cs); body.appendChild(cb);
+    if (CONV_CODE) check();
+  } else if (setSec === 'apps') {
+    h2('The 3BodyFlix app', 'Android and Windows: opens even where the website is blocked, and plays more Live TV channels.');
+    appBtn(body);
+  } else {
+    h2('About', 'Version ' + APP_VERSION + '. If this looks old, pull down (or press F5) to refresh.');
+    body.appendChild(el('p', 'muted', 'Films and series come from your addons, music from your music addons, Live TV from your playlists and TV addons.'));
   }
-  cb.onok = function () { CONV_CODE = ci.value.trim().toLowerCase(); try { if (CONV_CODE) localStorage.convCode = CONV_CODE; else localStorage.removeItem('convCode'); } catch (e) {} check(); };
-  main.appendChild(ci); main.appendChild(cs); main.appendChild(cb);
-  if (CONV_CODE) check();
-  setFocus(inp);
+  setFocus(first);
 }
 
 // ---------- subtitles ----------
@@ -4263,7 +4329,7 @@ function mLib() { // computers: an Eclipse-style library column beside the music
   plList().forEach(function (x) { var b = it('music', x.name, function () { plPage(x.id); }); b.appendChild(el('small', '', x.songs.length + ' songs')); });
   mlibEl.appendChild(el('p', 'mlib-n', 'Paste a Deezer or Spotify playlist link in the music search to import it.'));
 }
-mLib();
+mLib(); applySize();
 function mRows(into, list) {
   list.forEach(function (s) {
     var r = el('div', 'mt f'); r.setAttribute('data-id', s.stationuuid); r._s = s;
