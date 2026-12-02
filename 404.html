@@ -6,6 +6,13 @@
 <meta name="viewport" content="width=1920">
 <title>3BodyFlix</title>
 <link rel="icon" href="logo.svg?v=2" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="3BodyFlix">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0a0a10">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://3body-self.vercel.app" crossorigin>
 <link rel="preconnect" href="https://api.themoviedb.org" crossorigin>
@@ -30,8 +37,6 @@ if (IS_TV) document.documentElement.className += ' tv';
 body{margin:0;background:#111;color:#eee;font-family:Arial,sans-serif;font-size:28px;overflow:hidden}
 #top{padding:16px 40px;background:#181818;white-space:nowrap}
 #top .f{display:inline-block;margin-right:8px;font-size:26px;padding:10px 14px}
-#top #q{width:440px;padding:12px 22px 12px 58px;margin:0 14px 0 10px;border-radius:32px;border:2px solid #3a3a3a;background:#262626 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bbbbbb' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='7'/%3E%3Cpath d='M16 16l5 5'/%3E%3C/svg%3E") no-repeat 20px center;background-size:26px 26px;color:#fff;font-size:26px;vertical-align:middle}
-#top #q.on{border-color:#e50914;background-color:#333;box-shadow:0 0 0 4px rgba(229,9,20,.25)}
 #logo{display:inline-block;margin-right:22px;font-size:40px;font-weight:bold;color:#fff;vertical-align:middle;letter-spacing:-1px}
 #logo b{color:#e50914}
 #logo img{width:52px;height:52px;vertical-align:middle;margin:-6px 12px 0 0}
@@ -64,8 +69,6 @@ p{max-width:1400px;color:#bbb}
 .ch img{width:220px;height:124px;object-fit:contain;background:#1c1c1c;border-radius:6px;display:block}
 .ch div{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
 .ch.on{border-color:#e50914;background:transparent}
-.prof{display:inline-block;width:220px;margin:0 24px 24px 0;padding:24px 10px;text-align:center;background:#1c1c1c;font-size:30px}
-.prof b{display:block;font-size:80px;margin-bottom:10px}
 .link{word-break:break-all;color:#9cf}
 .dots{margin-top:18px}
 .dots i{display:inline-block;width:14px;height:14px;border-radius:7px;background:#555;margin-right:10px}
@@ -90,19 +93,12 @@ p{max-width:1400px;color:#bbb}
 .muted{color:#888}
 video{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#000;z-index:9}
 #sub{display:none;position:fixed;left:5%;right:5%;bottom:70px;z-index:11;text-align:center;font-size:46px;line-height:1.3;color:#fff;white-space:pre-line;text-shadow:0 0 6px #000,2px 2px 3px #000;pointer-events:none}
-#osd{display:none;position:fixed;left:0;right:0;bottom:0;z-index:12;padding:60px 60px 40px;background:linear-gradient(to top,rgba(0,0,0,.92),rgba(0,0,0,0))}
-#osdTitle{font-size:34px;font-weight:bold}
-#osdBar{height:10px;background:#555;border-radius:5px;margin:18px 0;cursor:pointer}
-#osdFill{height:10px;background:#e50914;border-radius:5px;width:0}
-#osd .ctl{display:inline-block;font-size:36px;padding:6px 24px;margin-right:10px;background:rgba(255,255,255,.12)}
-#osdTime{float:right;font-size:30px;margin-top:14px}
 #closeBtn{display:none;position:fixed;top:20px;left:20px;z-index:13;font-size:34px;padding:6px 20px;background:rgba(0,0,0,.6);color:#fff}
 #dbg{display:none;position:fixed;right:10px;bottom:6px;font-size:16px;color:#f88;z-index:14;pointer-events:none}
 /* phones / tablets */
 .mobile body{font-size:16px;overflow:auto}
 .mobile #top{padding:8px;white-space:nowrap;overflow-x:auto;position:-webkit-sticky;position:sticky;top:0;z-index:5}
 .mobile #top .f{margin-right:6px;font-size:15px;padding:8px 12px}
-.mobile #top #q{display:none;width:100%;box-sizing:border-box;padding:11px 14px 11px 42px;background-position:14px center;background-size:18px 18px;font-size:16px;margin:10px 0 2px}
 .mobile #logo{font-size:20px;margin-right:10px}
 .mobile #logo img{width:28px;height:28px;margin:-3px 6px 0 0}
 .mobile button.f,.mobile input.f{font-size:15px;padding:8px 12px}
@@ -125,8 +121,6 @@ video{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background
 .mobile .ch{width:110px;margin:0 8px 10px 0;padding:2px}
 .mobile .ch img{width:110px;height:62px}
 .mobile .ch div{font-size:12px}
-.mobile .prof{width:120px;padding:12px 6px;font-size:15px;margin:0 10px 10px 0}
-.mobile .prof b{font-size:40px}
 .mobile .crew{font-size:13px}
 .mobile .dots i{width:8px;height:8px;margin-right:6px}
 .mobile .dots i.a{width:20px}
@@ -136,7 +130,6 @@ video{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background
 .mobile .item{padding:10px;font-size:15px}
 .mobile .tag{font-size:12px;padding:1px 6px;margin-right:6px}
 .mobile #sub{font-size:20px;bottom:70px}
-.mobile #osd{display:none !important}
 .mobile #closeBtn{font-size:20px;top:10px;left:10px;padding:4px 12px}
 .mobile #dbg{font-size:11px}
 /* ===== v10 design: floating pill nav, full-bleed hero, landscape rows ===== */
@@ -148,7 +141,6 @@ body{background:#0e0e10;color:#f2f2f4;font-family:"Segoe UI",Roboto,Arial,sans-s
 #nav .f{margin-right:2px}
 #nav .f.act{background:#34343b;color:#f2f2f4}
 #topR{float:right}
-#top #q{width:380px;background-color:#1b1b1f}
 #main{padding:0 5vw}
 .hero{margin:0 -5vw;padding:60px 5vw 30px}
 .hero .shade{background:linear-gradient(90deg,#0e0e10 10%,rgba(14,14,16,0) 65%),linear-gradient(0deg,#0e0e10,rgba(14,14,16,0) 40%)}
@@ -212,7 +204,7 @@ h1{font-weight:800;letter-spacing:-.03em}
 .row{margin:10px 0 18px}
 .row h2{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:18px 0 12px}
 .sec{font-weight:700}
-#top .f,#top #q{font-size:22px;font-weight:600}
+#top .f{font-size:22px;font-weight:600}
 #logo{font-weight:900;letter-spacing:-.04em}
 .btn{font-weight:700;font-size:24px}
 .chip{font-weight:600;font-size:22px}
@@ -255,7 +247,7 @@ h1{font-weight:800;letter-spacing:-.03em}
 .mobile .meta{font-size:13px}
 .mobile .hero p{font-size:14px}
 .mobile .row h2{font-size:18px;margin:12px 0 6px}
-.mobile #top .f,.mobile #top #q{font-size:14px}
+.mobile #top .f{font-size:14px}
 .mobile .btn{font-size:15px}
 .mobile .chip{font-size:13px}
 .mobile .wc h3{font-size:14px}
@@ -397,15 +389,11 @@ html.desk{zoom:.72}
 .add{line-height:0}
 .add .ic{margin:0;width:20px;height:20px;vertical-align:middle;stroke-width:2.6}
 .add{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center}
-.prof .pic{display:block;width:96px;height:96px;margin:0 auto 14px;border-radius:24px;background:linear-gradient(135deg,#e50914,#5b0aa8);color:#fff;line-height:0;padding:20px;box-sizing:border-box}
-.prof .pic .ic{width:56px;height:56px;margin:0;stroke-width:1.8}
 #closeBtn{line-height:0;padding:10px}
 #closeBtn .ic{margin:0;width:30px;height:30px}
 #topR .ic{width:1.1em;height:1.1em}
 .mobile .hero:not(.feat) .in > .chip .ic{display:block;margin:0 auto 6px;width:24px;height:24px}
 .mobile .btn{padding:12px 22px 12px 18px}
-.mobile .prof .pic{width:56px;height:56px;padding:12px;border-radius:16px}
-.mobile .prof .pic .ic{width:32px;height:32px}
 .mobile .add .ic{width:14px;height:14px}
 .mobile #main > h1:first-child{margin-top:70px}
 /* ===== v16: A logo, footer credits ===== */
@@ -430,7 +418,6 @@ html.desk{zoom:.72}
 .mobile .person b{font-size:12px}
 .mobile .person small{font-size:10px}
 /* ===== v18: header pill like streaming apps, lighter type ===== */
-#top #q{display:none !important}
 #nav{float:right;padding:5px;border-radius:14px;background:rgba(22,22,26,.82);border:1px solid #2c2c32}
 #nav .f{font-size:19px;font-weight:500;padding:9px 16px;margin:0 1px;border-radius:10px;color:#c8c8ce;border-width:2px}
 #nav .f .ic{width:1.05em;height:1.05em;margin-right:.5em;stroke-width:1.9}
@@ -465,7 +452,7 @@ html:not(.kbd) .wc.on .ph{box-shadow:none}
 .mobile .badge.t10 b{font-size:12px}
 .mobile .topline{font-size:15px}
 /* ===== v20: banner motion ===== */
-.feat-host,.feat{position:relative}
+.feat{position:relative}
 .hero{overflow:hidden;background:none !important}
 .hero .bgl{position:absolute;top:0;left:0;right:0;bottom:0;background-size:cover;background-position:center top}
 .feat .bgl{-webkit-animation:kenburns 9s ease-out both;animation:kenburns 9s ease-out both;-webkit-transform-origin:70% 30%;transform-origin:70% 30%}
@@ -701,7 +688,6 @@ img.avs{display:block;width:100%;height:100%;object-fit:cover}
 .ripple.r{right:0;border-radius:50% 0 0 50%}
 .card,.wc{-webkit-transition:-webkit-transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s;transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s}
 #main > *{-webkit-animation:fadeUp .45s cubic-bezier(.2,.7,.2,1) both;animation:fadeUp .45s cubic-bezier(.2,.7,.2,1) both}
-.grid-in .card{-webkit-animation:fadeUp .5s ease both;animation:fadeUp .5s ease both}
 .mobile .authbox{margin:14vh auto 30px;padding:30px 22px 26px;background:rgba(0,0,0,.72)}
 .mobile .authbox h1{font-size:28px;margin-bottom:16px}
 .mobile .fld .fin{font-size:16px;padding:22px 14px 8px}
@@ -907,6 +893,59 @@ html:not(.tv) #foot{border-top:1px solid rgba(255,255,255,.08)}
 .mobile .xs-conv b{font-size:17px}
 .mobile .xs-conv p{font-size:12.5px !important}
 .mobile .xs-conv .fin{font-size:17px}
+/* ===== v43: music (radio) + mini player ===== */
+.st{display:inline-block;width:180px;margin:0 18px 6px 0;vertical-align:top;white-space:normal;cursor:pointer;border:0;padding:0;background:transparent}
+.st-art{position:relative;width:180px;height:180px;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#2b2b38,#15151c);display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 10px 28px rgba(0,0,0,.35);-webkit-transition:-webkit-transform .25s;transition:transform .25s}
+.st-art span{font-size:72px;font-weight:800;color:rgba(255,255,255,.22)}
+.st-art img{position:absolute;top:0;left:0;width:100%;height:100%;-o-object-fit:contain;object-fit:contain;padding:16%;box-sizing:border-box;background:#f4f4f6}
+.st b{display:block;margin-top:12px;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st small{display:block;color:#9a9aa3;font-size:15px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st.on .st-art,.st:hover .st-art{-webkit-transform:translateY(-4px) scale(1.04);transform:translateY(-4px) scale(1.04)}
+.st.on-air .st-art{box-shadow:0 0 0 3px #e50914,0 12px 32px rgba(229,9,20,.35)}
+.st.on-air b{color:#ff4d57}
+.st.skw .st-art{background:none}
+#mbar{display:none;position:fixed;right:30px;bottom:30px;z-index:30;width:430px;padding:12px;border-radius:20px;-webkit-box-align:center;align-items:center;background:rgba(20,20,28,.62);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);box-shadow:0 18px 50px rgba(0,0,0,.5);-webkit-animation:fadeUp .35s ease both;animation:fadeUp .35s ease both}
+#mbar.on{display:-webkit-box;display:flex}
+#mbar .st-art{width:56px;height:56px;border-radius:12px;-webkit-box-flex:0;flex:none}
+#mbar .st-art span{font-size:26px}
+.mb-t{-webkit-box-flex:1;flex:1;min-width:0;margin:0 12px}
+.mb-t b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-t small{display:block;color:#9a9aa3;font-size:14px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mbar.live .mb-t small{color:#ff4d57}
+.mb-b{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center;width:44px;height:44px;border-radius:50%;cursor:pointer;border:0;-webkit-box-flex:0;flex:none}
+.mb-b:hover,.mb-b.on{background:rgba(255,255,255,.12)}
+.mb-b svg{width:22px;height:22px}
+.playing #mbar,.gate #mbar{display:none !important}
+.mobile .st{width:120px;margin-right:12px}
+.mobile .st-art{width:120px;height:120px;border-radius:14px}
+.mobile .st-art span{font-size:46px}
+.mobile .st b{font-size:13.5px;margin-top:8px}
+.mobile .st small{font-size:11.5px}
+.mobile #mbar{left:12px;right:12px;bottom:92px;width:auto;padding:8px;border-radius:16px}
+.mobile #mbar .st-art{width:44px;height:44px;border-radius:10px}
+.mobile .mb-t b{font-size:14px}
+.mobile .mb-t small{font-size:11.5px}
+.mobile .mb-b{width:38px;height:38px}
+.mobile .mb-b svg{width:19px;height:19px}
+.maddons{margin:10px 0 6px}
+.maddons .chip{cursor:pointer}
+.madd{max-width:560px;margin:8px 0 4px}
+.mt{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;padding:8px;border-radius:12px;cursor:pointer;border:0;max-width:900px}
+.mt:hover,.mt.on{background:rgba(255,255,255,.07)}
+.mt.on-air{background:rgba(229,9,20,.14)}
+.mt .st-art{width:56px;height:56px;border-radius:10px;-webkit-box-flex:0;flex:none;margin-right:14px}
+.mt-t{-webkit-box-flex:1;flex:1;min-width:0}
+.mt-t b{display:block;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-t small{display:block;color:#9a9aa3;font-size:15px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-d{color:#8a8a93;font-size:15px;margin-left:12px}
+.mb-p{height:3px;background:rgba(255,255,255,.15);border-radius:2px;margin-top:6px;overflow:hidden}
+.mb-p i{display:block;height:100%;width:0;background:#e50914}
+.mobile .mt .st-art{width:46px;height:46px;margin-right:10px}
+.mobile .mt-t b{font-size:15px}
+.mobile .mt-t small,.mobile .mt-d{font-size:12px}
+.getapp{display:inline-block;margin:14px 0 8px}
+.getapp svg{width:20px;height:20px;vertical-align:-4px;margin-right:8px;fill:none;stroke:#fff;stroke-width:2.2}
+.mobile .getapp{font-size:14px;padding:11px 16px !important}
 </style>
 </head>
 <body>
@@ -932,17 +971,18 @@ html:not(.tv) #foot{border-top:1px solid rgba(255,255,255,.08)}
     <div class="ctrls"><span class="cb f" id="cPlay"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg></span><span class="cb f skip" id="cBack"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg><b>10</b></span><span class="cb f skip" id="cFwd"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v4h-4"/></svg><b>10</b></span><span class="cb f" id="cMute"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z" fill="currentColor"/><path id="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="cb f end" id="cFs"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span></div>
   </div>
 </div>
-<div id="tabbar"><span class="tab f act" id="tHome"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><span class="tab f" id="tMov"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span><span class="tab f" id="tSer"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg></span><span class="tab f" id="tList"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.7l6.2-.9z"/></svg></span><span class="tsep"></span><span class="tab f" id="tSearch"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg></span><span class="tab f" id="tProf"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span></div>
+<div id="tabbar"><span class="tab f act" id="tHome"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><span class="tab f" id="tMov"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span><span class="tab f" id="tSer"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg></span><span class="tab f" id="tLive"><svg viewBox="0 0 24 24"><rect x="2.5" y="7.5" width="19" height="13" rx="2"/><path d="M8 3.5l4 4 4-4"/><circle cx="12" cy="14" r="2.2"/></svg></span><span class="tab f" id="tMusic"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><span class="tsep"></span><span class="tab f" id="tSearch"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg></span><span class="tab f" id="tProf"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span></div>
 <div id="trailer"></div>
 <span class="f" id="closeBtn"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
 <div id="dbg">v16 · no JS yet</div>
 <script>
 // Diagnostics for the TV: shows script errors on screen (old engines may reject newer syntax)
-window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v42 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
-document.getElementById('dbg').textContent = 'v42';
+window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v45 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
+document.getElementById('dbg').textContent = 'v45';
 </script>
 <script>
-var APP_VERSION = 'v42';
+var APP_VERSION = 'v45';
+if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 (function () {
   try {
     var x = new XMLHttpRequest();
@@ -976,10 +1016,13 @@ var ICONS = {
   list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
   trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
+  download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
   next: '<path d="M6 5.5l9 6.5-9 6.5z"/><path d="M18 5v14"/>',
   home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>',
+  music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  live: '<rect x="2.5" y="7.5" width="19" height="13" rx="2"/><path d="M8 3.5l4 4 4-4"/><circle cx="12" cy="14" r="2.2"/>',
   grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
   search: '<circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 6l2.1 2.1M17.7 15.9l2.1 2.1M2.5 12h3M18.5 12h3M4.2 18l2.1-2.1M17.7 8.1L19.8 6"/>',
@@ -1376,6 +1419,7 @@ function home() {
     });
   });
   var foot = el('div'); foot.id = 'foot'; main.appendChild(foot);
+  if (!appInstalled() && !IS_TV) appBtn(foot);
   foot.appendChild(el('b', '', '3BodyFlix'));
   foot.appendChild(el('div', '', '© 2026 All rights reserved to Abdullah Mohammed'));
   foot.appendChild(el('div', 'ar', 'جميع الحقوق محفوظة لـ عبدالله محمد'));
@@ -1765,10 +1809,10 @@ function parseM3U(t) {
   console.assert(r.length === 2 && r[0].name === 'Chan A' && r[0].group === 'G, 1' && r[0].logo === 'https://l/a.png' && r[1].name === 'B' && r[1].group === 'Other', 'parseM3U');
 })();
 function m3uHome() {
-  clear('M3U Player');
-  main.appendChild(el('p', 'muted', 'Add an M3U / M3U8 playlist link. The playlist is saved on this device only.'));
-  var inp = el('input', 'f'), add = el('button', 'f', 'Add');
-  inp.placeholder = 'https://…/playlist.m3u';
+  clear('Live TV');
+  main.appendChild(el('p', 'muted', 'Add the channel playlist (M3U / M3U8 link or file) from your TV provider. Its channels show up here, grouped like a guide. Saved on this device only.'));
+  var inp = el('input', 'fin f'), add = el('div', 'wbtn f', 'Add playlist');
+  inp.placeholder = 'Playlist link: https://…/playlist.m3u';
   inp.onok = add.onok = function () {
     var u = inp.value.trim();
     if (!isHttp(u)) return alert('URL must start with http:// or https://');
@@ -1778,7 +1822,8 @@ function m3uHome() {
   main.appendChild(inp); main.appendChild(add);
   if (window.FileReader) { // phones / PCs: open a playlist file directly
     var file = el('input'); file.type = 'file'; file.accept = '.m3u,.m3u8,audio/x-mpegurl,application/vnd.apple.mpegurl,text/plain';
-    file.style.cssText = 'display:block;margin:14px 0;font-size:inherit;color:#bbb';
+    file.style.display = 'none';
+    var pick = el('div', 'gbtn f', 'Open a playlist file'); pick.onok = function () { file.click(); }; main.appendChild(pick);
     file.onchange = function () {
       var f = file.files && file.files[0]; if (!f) return;
       var rd = new FileReader();
@@ -1796,13 +1841,23 @@ function m3uHome() {
   });
   setFocus(first || inp);
 }
+// Live channels: HLS player for everything that is not a plain video file. Xtream-style "/live/…/123.ts" links
+// are offered by the same servers as ".m3u8" too, which the HLS player can play (a raw .ts stream it cannot).
+function liveUrl(u) { return /\/live\/[^?#]+\.ts(\?|$)/i.test(u) ? u.replace(/\.ts(\?|$)/i, '.m3u8$1') : u; }
+console.assert(liveUrl('http://h:80/live/u/p/123.ts') === 'http://h:80/live/u/p/123.m3u8' && liveUrl('https://a/b.mp4') === 'https://a/b.mp4', 'liveUrl');
+function playLive(u, name) {
+  subs = []; pq = null; nowPlaying = null; u = liveUrl(u);
+  openPlayer(name);
+  if (/\.(mp4|m4v|webm|mkv|mov)(\?|$)/i.test(u) || nativeHls()) return startSrc(u); // files, and Apple's own HLS player
+  pl.className = 'loading'; clearTimeout(watchdog); useHls(u);
+}
 function m3uLoad(x) {
   return function () {
     clear(x.name); msg('Loading playlist…');
     var v = view, r = new XMLHttpRequest();
     r.open('GET', x.url); r.timeout = 30000;
     // A direct HLS stream link (#EXT-X- tags) is a single video, not a channel list: play it as is
-    function direct() { clear(x.name); msg('Playing stream… press Back to return.'); subs = []; pq = null; nowPlaying = null; play(x.url, x.name); }
+    function direct() { clear(x.name); msg('Playing stream… press Back to return.'); playLive(x.url, x.name); }
     r.onload = function () {
       if (v !== view) return;
       var t = r.responseText || '';
@@ -1828,7 +1883,7 @@ function m3uView(name, entries) {
         var c = el('div', 'ch f'), img = el('img');
         if (isHttp(e.logo)) img.src = e.logo;
         c.appendChild(img); c.appendChild(el('div', '', e.name));
-        c.onok = function () { subs = []; pq = null; nowPlaying = null; play(e.url, e.name); };
+        c.onok = function () { playLive(e.url, e.name); };
         strip.appendChild(c); first = first || c;
       });
     });
@@ -2290,6 +2345,7 @@ function settings() {
   addons().forEach(function (u, idx) {
     var it = ibtn('item', 'trash', u); it.onok = function () { var a = addons(); a.splice(idx, 1); saveAddons(a); settings(); }; main.appendChild(it);
   });
+  if (!IS_TV) { main.appendChild(el('div', 'sec', 'The 3BodyFlix app')); appBtn(main); }
   main.appendChild(el('div', 'sec', 'iPhone converter'));
   main.appendChild(el('p', 'muted', 'Plays MKV titles inside the site on iPhone. Start the converter on your computer (converter/start.cmd), then type the code it shows here once.'));
   var ci = el('input', 'fin f'), cs = el('div', 'autherr'), cb = el('div', 'wbtn f', CONV_CODE ? 'Check / change code' : 'Save code');
@@ -2835,6 +2891,7 @@ function onVideoError() {
 }
 function play(url, title) { openPlayer(title); startSrc(url); }
 function openPlayer(title, sub) {
+  if (!musicEl.paused) musicEl.pause();
   if (!isPlaying()) { try { sessionStorage.watchFrom = location.pathname.slice(BASE.length) + location.search; } catch (e) {}
     history.pushState(null, '', BASE + '/watch/' + slug(title || 'video')); setTitle('Watching ' + (title || '')); }
   video.style.display = 'block'; pl.style.display = 'block'; hideExtSheet();
@@ -3206,11 +3263,209 @@ function qsItem(x, i) {
   qsList.appendChild(row);
 }
 
+// ---------- Music: live radio stations (radio-browser.info, free public directory of stations' own streams) ----------
+var RB = 'https://all.api.radio-browser.info/json/stations/search?hidebroken=true&limit=40&order=clickcount&reverse=true&';
+var musicEl = document.createElement('audio'), mbar = el('div'), nowSt = null, stList = [], stFails = 0;
+musicEl.preload = 'none'; mbar.id = 'mbar'; document.body.appendChild(mbar);
+function rbGet(q, cb) { // only https streams play on an https site; drop repeats of the same station name
+  rawGet(RB + q, function (r) {
+    var seen = {};
+    cb((r || []).filter(function (s) { var k = String(s.name || '').trim().toLowerCase(); if (!k || seen[k] || !/^https:/.test(s.url_resolved || '')) return false; seen[k] = 1; return true; }));
+  }, 15000);
+}
+function stArt(s) {
+  var a = el('div', 'st-art'), nm = String(s.name || '?').trim();
+  a.appendChild(el('span', '', nm.charAt(0).toUpperCase()));
+  if (/^https:/.test(s.favicon || '')) { var im = el('img'); im.alt = ''; im.src = s.favicon; im.onerror = function () { if (im.parentNode) im.parentNode.removeChild(im); }; a.appendChild(im); }
+  return a;
+}
+function stRow(into, title, q) {
+  var row = el('div', 'row'), strip = el('div', 'strip');
+  row.appendChild(el('h2', '', title)); row.appendChild(strip); into.appendChild(row);
+  for (var k = 0; k < 6; k++) { var sk = el('div', 'st skw'); sk.appendChild(el('div', 'st-art sk')); strip.appendChild(sk); }
+  rbGet(q, function (list) {
+    strip.innerHTML = '';
+    if (!list.length) { if (row.parentNode) row.parentNode.removeChild(row); return; }
+    list.forEach(function (s) {
+      var c = el('div', 'st f' + (nowSt && nowSt.stationuuid === s.stationuuid ? ' on-air' : ''));
+      c.setAttribute('data-id', s.stationuuid || '');
+      c.appendChild(stArt(s)); c.appendChild(el('b', '', String(s.name).trim()));
+      c.appendChild(el('small', '', [s.country, String(s.tags || '').split(',')[0]].filter(Boolean).join(' · ')));
+      c.onok = function () { stFails = 0; playStation(s, list); };
+      strip.appendChild(c);
+    });
+  });
+}
+// ---------- music addons: the Eclipse addon protocol (manifest.json, /search, /stream/{id}, /album|/artist|/playlist/{id}) ----------
+// Eclipse requires addons to allow browsers (CORS), so the same addons work here. The listener installs them; we ship none.
+function mAddons() { try { return JSON.parse(localStorage.musicAddons || '[]') || []; } catch (e) { return []; } }
+function mBase(u) { return String(u || '').trim().replace(/\/manifest\.json(\?.*)?$/i, '').replace(/\/+$/, ''); }
+console.assert(mBase('https://a.b/tok/manifest.json') === 'https://a.b/tok' && mBase('https://a.b/') === 'https://a.b', 'mBase');
+function mUrl(ad, path, q) { // like Eclipse, every request carries the addon's setting defaults
+  var p = [q].concat((ad.settings || []).filter(function (s) { return s && s.key && s['default'] !== undefined; })
+    .map(function (s) { return encodeURIComponent(s.key) + '=' + encodeURIComponent(s['default']); })).filter(Boolean);
+  return ad.base + path + (p.length ? '?' + p.join('&') : '');
+}
+function mInstall(url, cb) {
+  var base = mBase(url);
+  if (!/^https?:\/\/[^\s]+$/.test(base)) return cb('Paste the addon link (https://…/manifest.json).');
+  rawGet(base + '/manifest.json', function (m) {
+    var canSearch = m && (m.resources || []).some(function (r) { return r === 'search' || (r && r.name === 'search'); });
+    if (!m || !m.id || !m.name || !canSearch) return cb('This link is not a music addon, or it does not let websites read it.');
+    var list = mAddons().filter(function (x) { return x.id !== String(m.id); });
+    list.push({ id: String(m.id), name: String(m.name).slice(0, 40), icon: /^https:\/\//.test(m.icon || '') ? m.icon : '', base: base, settings: Array.isArray(m.settings) ? m.settings.slice(0, 20) : [] });
+    localStorage.musicAddons = JSON.stringify(list); cb(null);
+  }, 15000);
+}
+function mTrack(ad, t) { // an addon track in the same shape the mini player uses for radio stations
+  return { stationuuid: ad.id + ':' + t.id, name: String(t.title || ''), country: String(t.artist || ''), track: true, ad: ad, tid: String(t.id),
+    favicon: /^https:\/\//.test(t.artworkURL || '') ? t.artworkURL : '', url_resolved: /^https?:\/\//.test(t.streamURL || '') ? t.streamURL : '' };
+}
+function mTrackList(into, ad, tracks) {
+  var list = (tracks || []).filter(function (t) { return t && t.id && t.title; }).slice(0, 50).map(function (t) { return mTrack(ad, t); });
+  list.forEach(function (s, i) {
+    var r = el('div', 'mt f'); r.setAttribute('data-id', s.stationuuid);
+    r.appendChild(stArt(s)); var tx = el('div', 'mt-t'); tx.appendChild(el('b', '', s.name)); tx.appendChild(el('small', '', s.country)); r.appendChild(tx);
+    var d = +(tracks[i] && tracks[i].duration) || 0; if (d) r.appendChild(el('span', 'mt-d', fmtTime(d)));
+    r.onok = function () { unlockMusic(); stFails = 0; playStation(s, list); };
+    into.appendChild(r);
+  });
+  return list.length;
+}
+function mOpen(ad, kind, item) { // album / artist / playlist: the addon's detail endpoint gives the track list
+  show(function () {
+    clear(item.title || item.name || 'Music');
+    var box = el('div'); main.appendChild(box); msg('Loading…');
+    get(mUrl(ad, '/' + kind + '/' + encodeURIComponent(item.id)), function (r) {
+      if (main.lastChild && main.lastChild.className === 'muted') main.removeChild(main.lastChild);
+      if (!mTrackList(box, ad, r && (r.tracks || r.topTracks))) msg('Nothing to play here.');
+    });
+  }, '/music/' + kind, item.title || item.name);
+}
+function mCard(into, ad, kind, item) {
+  var c = el('div', 'st f'), s = { name: item.title || item.name || '?', favicon: /^https:\/\//.test(item.artworkURL || '') ? item.artworkURL : '' };
+  c.appendChild(stArt(s)); c.appendChild(el('b', '', s.name)); c.appendChild(el('small', '', item.artist || item.creator || (item.genres || []).join(', ') || ''));
+  c.onok = function () { mOpen(ad, kind, item); };
+  into.appendChild(c);
+}
+function mSearch(into, text) {
+  into.innerHTML = '';
+  mAddons().forEach(function (ad) {
+    var sec = el('div'); into.appendChild(sec); sec.appendChild(el('div', 'sec', ad.name)); var wait = el('p', 'muted', 'Searching…'); sec.appendChild(wait);
+    get(mUrl(ad, '/search', 'q=' + encodeURIComponent(text)), function (r) {
+      if (wait.parentNode) wait.parentNode.removeChild(wait);
+      if (!r) return sec.appendChild(el('p', 'muted', 'This addon did not answer.'));
+      var n = mTrackList(sec, ad, r.tracks);
+      [['albums', 'album'], ['artists', 'artist'], ['playlists', 'playlist']].forEach(function (k) {
+        var items = (r[k[0]] || []).filter(function (x) { return x && x.id; }).slice(0, 20);
+        if (!items.length) return;
+        var row = el('div', 'row'), strip = el('div', 'strip'); row.appendChild(el('h2', '', k[0].charAt(0).toUpperCase() + k[0].slice(1))); row.appendChild(strip); sec.appendChild(row);
+        items.forEach(function (it) { mCard(strip, ad, k[1], it); n++; });
+      });
+      if (!n) sec.appendChild(el('p', 'muted', 'No results.'));
+    });
+  });
+}
+function mAddonsBox(into) {
+  var box = el('div', 'maddons'), chips = el('div');
+  mAddons().forEach(function (ad) {
+    var c = el('span', 'chip f', ad.name + '  ✕'); c.title = 'Remove ' + ad.name;
+    c.onok = function () { if (!confirm('Remove the addon "' + ad.name + '"?')) return; localStorage.musicAddons = JSON.stringify(mAddons().filter(function (x) { return x.id !== ad.id; })); musicPage(); };
+    chips.appendChild(c);
+  });
+  var add = el('span', 'chip f', '+ Add music addon'), form = el('div', 'madd'), inp = el('input', 'fin f'), go = el('div', 'wbtn f', 'Install'), err = el('div', 'autherr');
+  inp.placeholder = 'https://…/manifest.json'; inp.setAttribute('autocapitalize', 'none'); inp.setAttribute('autocomplete', 'off'); form.style.display = 'none';
+  add.onok = function () { form.style.display = form.style.display === 'none' ? '' : 'none'; if (form.style.display === '') setFocus(inp); };
+  go.onok = function () { err.textContent = 'Checking…'; mInstall(inp.value, function (e) { if (e) { err.textContent = e; return; } musicPage(); }); };
+  inp.onkeyup = function (ev) { if ((ev.keyCode || 0) === 13) go.onok(); };
+  chips.appendChild(add); form.appendChild(inp); form.appendChild(err); form.appendChild(go);
+  box.appendChild(chips); box.appendChild(form); into.appendChild(box);
+}
+function unlockMusic() { // iPhone: a tap must touch the audio element before a song that loads later may play
+  try { if (musicEl.paused) { var r = musicEl.play(); if (r && r['catch']) r['catch'](function () {}); } } catch (e) {}
+}
+var installEvt = null;
+window.addEventListener('beforeinstallprompt', function (ev) { ev.preventDefault(); installEvt = ev; });
+function appInstalled() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+function getApp() {
+  if (appInstalled()) return alert('3BodyFlix is already installed on this device.');
+  if (installEvt) { installEvt.prompt(); installEvt = null; return; }
+  alert(IS_IOS ? 'iPhone / iPad: in Safari tap the Share button, then "Add to Home Screen". 3BodyFlix opens full screen with its own icon.'
+    : /Android/.test(UA) ? 'Android: open the browser menu (⋮) and tap "Install app" or "Add to Home screen".'
+    : 'Windows / Mac: in Chrome or Edge, click the install icon at the right end of the address bar, or open the menu and choose "Install 3BodyFlix".');
+}
+function appBtn(into) { var b = ibtn('btn redbtn f getapp', 'download', 'Get the app — Android, iPhone, Windows'); b.onok = getApp; into.appendChild(b); return b; }
+function musicPage() {
+  clear('Music');
+  var hasAd = mAddons().length;
+  main.appendChild(el('p', 'muted', hasAd ? 'Search your music addons, or listen to live radio below.' : 'Add a music addon (Eclipse addons work) to search and play songs, or listen to live radio below.'));
+  mAddonsBox(main);
+  var inp = el('input', 'srch f'), res = el('div'), timer = null;
+  inp.placeholder = hasAd ? 'Search songs, artists, albums…' : 'Search radio stations: Sumer, Quran, pop, jazz…'; inp.setAttribute('autocomplete', 'off'); inp.style.marginTop = '8px';
+  inp.oninput = function () { clearTimeout(timer); timer = setTimeout(function () { var t = inp.value.trim(); res.innerHTML = ''; if (!t) return; if (hasAd) mSearch(res, t); stRow(res, 'Radio: “' + t + '”', 'name=' + encodeURIComponent(t)); }, 350); };
+  main.appendChild(inp); main.appendChild(res);
+  [['Iraq', 'countrycode=IQ'], ['Arabic hits', 'language=arabic&tag=pop'], ['Quran', 'tag=quran'], ['Top worldwide', ''], ['Chill & lofi', 'tag=lofi'], ['Jazz', 'tag=jazz']]
+    .forEach(function (r) { stRow(main, r[0], r[1]); });
+  setFocus(inp);
+}
+var mHls = null;
+function playStation(s, list) {
+  nowSt = s; stList = list || [s];
+  if (mHls) { try { mHls.destroy(); } catch (e) {} mHls = null; }
+  if (s.track && !s.url_resolved) {
+    renderBar('Loading…');
+    return rawGet(mUrl(s.ad, '/stream/' + encodeURIComponent(s.tid)), function (r) {
+      if (nowSt !== s) return;
+      if (!r || !/^https?:\/\//.test(r.url || '')) { renderBar('This song cannot be played'); return musicEl.onerror && musicEl.onerror(); }
+      s.url_resolved = r.url; s.hls = r.manifest === 'hls' || isM3u8(r.url); playStation(s, stList);
+    }, 15000);
+  }
+  if ((s.hls || isM3u8(s.url_resolved)) && !nativeHls()) {
+    loadHlsLib(function () { if (nowSt !== s || !window.Hls) return; mHls = new Hls(); mHls.loadSource(s.url_resolved); mHls.attachMedia(musicEl); mHls.on(Hls.Events.MANIFEST_PARSED, function () { var q = musicEl.play(); if (q && q['catch']) q['catch'](function () {}); }); });
+  } else {
+    musicEl.src = s.url_resolved;
+    var pr = musicEl.play(); if (pr && pr['catch']) pr['catch'](function () {});
+  }
+  renderBar();
+  if ('mediaSession' in navigator) { // lock screen / headphones controls
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: String(s.name).trim(), artist: s.country || (s.track ? '' : 'Live radio'), album: '3BodyFlix', artwork: /^https:/.test(s.favicon || '') ? [{ src: s.favicon }] : [] });
+      navigator.mediaSession.setActionHandler('nexttrack', function () { stepStation(1); });
+      navigator.mediaSession.setActionHandler('previoustrack', function () { stepStation(-1); });
+    } catch (e) {}
+  }
+}
+function stepStation(d) { var i = stList.indexOf(nowSt); if (i >= 0 && stList.length > 1) playStation(stList[(i + d + stList.length) % stList.length], stList); }
+function stopMusic() { musicEl.pause(); musicEl.removeAttribute('src'); try { musicEl.load(); } catch (e) {} nowSt = null; renderBar(); }
+function renderBar(note) {
+  [].forEach.call(document.querySelectorAll('.st[data-id], .mt[data-id]'), function (c) { c.className = c.className.replace(/ on-air\b/g, '') + (nowSt && c.getAttribute('data-id') === nowSt.stationuuid ? ' on-air' : ''); });
+  if (!nowSt) { mbar.className = ''; mbar.innerHTML = ''; return; }
+  mbar.innerHTML = ''; mbar.className = 'on';
+  var t = el('div', 'mb-t'), live = !musicEl.paused;
+  t.appendChild(el('b', '', String(nowSt.name).trim()));
+  t.appendChild(el('small', '', note || (nowSt.track ? nowSt.country : (live ? 'LIVE' : 'Paused') + (nowSt.country ? ' · ' + nowSt.country : ''))));
+  if (nowSt.track) { var pg = el('div', 'mb-p'); pg.appendChild(el('i')); t.appendChild(pg); }
+  var pp = el('span', 'mb-b f'), nx = el('span', 'mb-b f'), x = el('span', 'mb-b f');
+  pp.innerHTML = ico(live ? 'pause' : 'play'); pp.onok = function () { if (musicEl.paused) { var r = musicEl.play(); if (r && r['catch']) r['catch'](function () {}); } else musicEl.pause(); };
+  nx.innerHTML = ico('next'); nx.onok = function () { stFails = 0; stepStation(1); };
+  x.innerHTML = ico('close'); x.onok = stopMusic;
+  mbar.appendChild(stArt(nowSt)); mbar.appendChild(t); mbar.appendChild(pp); if (stList.length > 1) mbar.appendChild(nx); mbar.appendChild(x);
+  if (live && !nowSt.track) mbar.className += ' live';
+}
+musicEl.onplaying = musicEl.onpause = function () { renderBar(); };
+musicEl.onended = function () { if (nowSt && nowSt.track) stepStation(1); }; // songs run on to the next one
+musicEl.ontimeupdate = function () { var b = mbar.querySelector('.mb-p i'), d = musicEl.duration; if (b && isFinite(d) && d > 0) b.style.width = (musicEl.currentTime / d * 100) + '%'; };
+musicEl.onerror = function () { // a dead station: move on to the next one (at most a few times in a row)
+  if (!nowSt || (!musicEl.getAttribute('src') && !nowSt.track)) return;
+  if (++stFails > 4 || stList.length < 2) { renderBar(nowSt.track ? 'This song cannot be played' : 'This station is offline'); return; }
+  renderBar(nowSt.track ? 'Could not play this song — next…' : 'Offline — trying the next station…'); setTimeout(function () { stepStation(1); }, 700);
+};
+
 // ---------- top bar ----------
 var nav = el('span'), topR = el('span');
 nav.id = 'nav'; topR.id = 'topR';
 top_.appendChild(nav); top_.appendChild(topR);
-var NAV_ICON = { Home: 'home', Movies: 'film', Shows: 'tv', Catalogs: 'grid', 'My List': 'star', M3U: 'list' };
+var NAV_ICON = { Home: 'home', Movies: 'film', Shows: 'tv', Catalogs: 'grid', 'My List': 'star', 'Live TV': 'live', Music: 'music' };
 function topBtn(text, ok, parent) {
   var b = el('button', 'f');
   if (NAV_ICON[text]) setIbtn(b, NAV_ICON[text], text); else b.textContent = text;
@@ -3231,10 +3486,8 @@ topBtn('Movies', function () { show(catalog('movie'), '/movies', 'Movies'); })._
 topBtn('Shows', function () { show(catalog('series'), '/shows', 'Shows'); })._p = '/shows';
 topBtn('Catalogs', function () { show(catalogs, '/catalogs', 'Catalogs'); })._p = '/catalogs';
 topBtn('My List', function () { show(myListPage, '/my-list', 'My List'); })._p = '/my-list';
-topBtn('M3U', function () { show(m3uHome, '/m3u', 'M3U Player'); })._p = '/m3u';
-var q = el('input', 'f'); q.id = 'q'; q.placeholder = 'Search movies & series…';
-q.onok = function () { if (q.value.trim()) show(searchPage(q.value.trim())); };
-topR.appendChild(q);
+topBtn('Live TV', function () { show(m3uHome, '/live-tv', 'Live TV'); })._p = '/live-tv';
+topBtn('Music', function () { show(musicPage, '/music', 'Music'); })._p = '/music';
 nav.appendChild(el('span', 'nsep'));
 var srchBtn = el('button', 'f ib'); srchBtn.innerHTML = ico('search'); srchBtn.title = 'Search';
 srchBtn.onok = function () { if (IS_TV) show(searchPage(), '/search', 'Search'); else openQS(); };
@@ -3251,7 +3504,6 @@ updateProfileBtn();
 var setBtn = el('button', 'f ib'); setBtn.innerHTML = ico('gear'); setBtn.title = 'Settings';
 setBtn.onok = function () { show(settings, '/settings', 'Settings'); };
 nav.appendChild(setBtn);
-if (MOBILE) top_.appendChild(q); // (hidden on phones: the tab bar has its own search page)
 function tabGo(id, fn) {
   $(id).onok = function () {
     [].forEach.call($('tabbar').querySelectorAll('.tab'), function (t) { t.className = t.className.replace(/ act\b/g, ''); });
@@ -3261,10 +3513,11 @@ function tabGo(id, fn) {
 tabGo('tHome', function () { show(home, '/'); });
 tabGo('tMov', function () { show(catalog('movie'), '/movies', 'Movies'); });
 tabGo('tSer', function () { show(catalog('series'), '/shows', 'Shows'); });
-tabGo('tList', function () { show(myListPage, '/my-list', 'My List'); });
+tabGo('tLive', function () { show(m3uHome, '/live-tv', 'Live TV'); });
+tabGo('tMusic', function () { show(musicPage, '/music', 'Music'); });
 $('tSearch').onok = function () { openQS(); };
 tabGo('tProf', function () { show(profilesPage, '/profiles', 'Profiles'); });
-$('tHome')._p = '/'; $('tMov')._p = '/movies'; $('tSer')._p = '/shows'; $('tList')._p = '/my-list'; $('tProf')._p = '/profiles';
+$('tHome')._p = '/'; $('tMov')._p = '/movies'; $('tSer')._p = '/shows'; $('tLive')._p = '/live-tv'; $('tMusic')._p = '/music'; $('tProf')._p = '/profiles';
 
 // keep content just below the top bar whatever its height (it can wrap on narrow non-phone screens)
 if (!MOBILE) { main.style.top = '0'; main.style.paddingTop = top_.offsetHeight + 'px'; } // header floats over the content
@@ -3300,7 +3553,7 @@ var savedY = 0; try { savedY = +sessionStorage[scrollKey()] || 0; } catch (e) {}
   if (old) return openTitle(old[1], old[2]);
   if ((m = /^\/(movie|show)\/(?:[a-z0-9-]*-)?(tt\d+)$/.exec(path))) return openTitle(m[1] === 'show' ? 'series' : 'movie', m[2]);
   var pages = { '/movies': [catalog('movie'), 'Movies'], '/shows': [catalog('series'), 'Shows'], '/catalogs': [catalogs, 'Catalogs'],
-    '/my-list': [myListPage, 'My List'], '/m3u': [m3uHome, 'M3U Player'], '/profiles': [profilesPage, 'Profiles'], '/account': [accountPage, 'Account'], '/settings': [settings, 'Settings'],
+    '/my-list': [myListPage, 'My List'], '/m3u': [m3uHome, 'Live TV'], '/live-tv': [m3uHome, 'Live TV'], '/music': [musicPage, 'Music'], '/profiles': [profilesPage, 'Profiles'], '/account': [accountPage, 'Account'], '/settings': [settings, 'Settings'],
     '/top/movies': [best('movie'), 'Best Movies of All Time'], '/top/shows': [best('series'), 'Best Shows of All Time'], '/top/imdb-250': [best('imdb'), 'IMDb Top 250'] };
   if (pages[path]) return show(pages[path][0], path, pages[path][1]);
   if (path === '/search') { var q = (/[?&]q=([^&]*)/.exec(qs) || [])[1]; q = q ? decodeURIComponent(q.replace(/\+/g, ' ')) : ''; return show(searchPage(q), '/search' + (q ? '?q=' + encodeURIComponent(q) : ''), q ? 'Search: ' + q : 'Search'); }
