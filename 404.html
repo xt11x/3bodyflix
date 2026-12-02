@@ -971,6 +971,8 @@ html:not(.inmusic) #mbar{display:none !important}
 .mobile .ly-l{font-size:26px;margin-bottom:16px}
 .mobile .ly-l.plain{font-size:20px}
 .mobile .mb-ly{font-size:12px;padding:6px 9px !important}
+.getapps{margin:14px 0 8px}
+.getapps .getapp{margin:0 10px 10px 0}
 </style>
 </head>
 <body>
@@ -1002,12 +1004,13 @@ html:not(.inmusic) #mbar{display:none !important}
 <div id="dbg">v16 · no JS yet</div>
 <script>
 // Diagnostics for the TV: shows script errors on screen (old engines may reject newer syntax)
-window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v48 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
-document.getElementById('dbg').textContent = 'v48';
+window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v49 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
+document.getElementById('dbg').textContent = 'v49';
 </script>
 <script>
-var APP_VERSION = 'v48';
-if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
+var APP_VERSION = 'v49';
+var IN_APP = /^3bodyflix$|\.3bodyflix\.local$/.test(location.hostname);
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_APP) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 (function () {
   try {
     var x = new XMLHttpRequest();
@@ -1448,7 +1451,7 @@ function home() {
     });
   });
   var foot = el('div'); foot.id = 'foot'; main.appendChild(foot);
-  if (!appInstalled() && !IS_TV) appBtn(foot);
+  if (!IS_TV) appBtn(foot);
   foot.appendChild(el('b', '', '3BodyFlix'));
   foot.appendChild(el('div', '', '© 2026 All rights reserved to Abdullah Mohammed'));
   foot.appendChild(el('div', 'ar', 'جميع الحقوق محفوظة لـ عبدالله محمد'));
@@ -1837,8 +1840,66 @@ function parseM3U(t) {
   var r = parseM3U('#EXTM3U\r\n#EXTINF:-1 tvg-logo="https://l/a.png" group-title="G, 1",Chan A\r\nhttps://s/a.m3u8\n#EXTINF:-1,B\nhttps://s/b.mp4\nnot-a-url\n');
   console.assert(r.length === 2 && r[0].name === 'Chan A' && r[0].group === 'G, 1' && r[0].logo === 'https://l/a.png' && r[1].name === 'B' && r[1].group === 'Other', 'parseM3U');
 })();
+function tvAddons() { try { return JSON.parse(localStorage.tvAddons || '[]') || []; } catch (e) { return []; } }
+var TV_TYPES = /^(tv|channel|channels|sport|sports|events?)$/i;
+function tvInstall(url, cb) {
+  var base = mBase(url);
+  if (!/^https?:\/\/\S+$/.test(base)) return cb('Paste the addon link (https://…/manifest.json).');
+  rawGet(base + '/manifest.json', function (m) {
+    var cats = m && (m.catalogs || []).filter(function (c) { return c && c.id && TV_TYPES.test(c.type || '') && !(c.extra || []).some(function (x) { return x && x.isRequired; }); })
+      .slice(0, 20).map(function (c) { return { type: String(c.type), id: String(c.id), name: String(c.name || c.id).slice(0, 60) }; });
+    if (!m || !m.id || !cats || !cats.length) return cb('This addon has no live TV catalogs (or it does not let websites read it).');
+    var list = tvAddons().filter(function (x) { return x.id !== String(m.id); });
+    list.push({ id: String(m.id), name: String(m.name || m.id).slice(0, 40), base: base, cats: cats });
+    localStorage.tvAddons = JSON.stringify(list); cb(null);
+  }, 15000);
+}
+function tvPlay(ad, ch) { // a channel: the addon's streams, the first one a browser can play
+  toast('');
+  get(ad.base + '/stream/' + encodeURIComponent(ch.type) + '/' + encodeURIComponent(ch.id) + '.json', function (r) {
+    var s = ((r && r.streams) || []).filter(function (x) { return x && isHttp(x.url) && !browserDead(x); })[0];
+    if (!s) return alert('No stream for this channel plays in the browser right now.');
+    playLive(s.url, ch.name);
+  });
+}
+function tvRows(into) {
+  tvAddons().forEach(function (ad) {
+    ad.cats.forEach(function (c) {
+      var row = el('div', 'row'), strip = el('div', 'strip');
+      row.appendChild(el('h2', '', c.name)); row.appendChild(strip); into.appendChild(row);
+      for (var k = 0; k < 6; k++) { var sk = el('div', 'st skw'); sk.appendChild(el('div', 'st-art sk')); strip.appendChild(sk); }
+      get(ad.base + '/catalog/' + encodeURIComponent(c.type) + '/' + encodeURIComponent(c.id) + '.json', function (r) {
+        var metas = ((r && r.metas) || []).filter(function (x) { return x && x.id && x.name; }).slice(0, 100);
+        strip.innerHTML = '';
+        if (!metas.length) { if (row.parentNode) row.parentNode.removeChild(row); return; }
+        metas.forEach(function (x) {
+          var ch = { id: String(x.id), type: String(x.type || c.type), name: String(x.name) }, img = isHttp(x.logo) ? x.logo : isHttp(x.poster) ? x.poster : '';
+          var card = el('div', 'st f'); card.appendChild(stArt({ name: ch.name, favicon: /^https:/.test(img) ? img : '' })); card.appendChild(el('b', '', ch.name));
+          card.onok = function () { tvPlay(ad, ch); }; strip.appendChild(card);
+        });
+      });
+    });
+  });
+}
+function tvAddonsBox(into) {
+  var box = el('div', 'maddons'), chips = el('div');
+  tvAddons().forEach(function (ad) {
+    var c = el('span', 'chip f', ad.name + '  ✕'); c.title = 'Remove ' + ad.name;
+    c.onok = function () { if (!confirm('Remove the addon "' + ad.name + '"?')) return; localStorage.tvAddons = JSON.stringify(tvAddons().filter(function (x) { return x.id !== ad.id; })); m3uHome(); };
+    chips.appendChild(c);
+  });
+  var add = el('span', 'chip f', '+ Add live TV addon'), form = el('div', 'madd'), inp = el('input', 'fin f'), go = el('div', 'wbtn f', 'Install'), err = el('div', 'autherr');
+  inp.placeholder = 'https://…/manifest.json'; inp.setAttribute('autocapitalize', 'none'); inp.setAttribute('autocomplete', 'off'); form.style.display = 'none';
+  add.onok = function () { form.style.display = form.style.display === 'none' ? '' : 'none'; if (form.style.display === '') setFocus(inp); };
+  go.onok = function () { err.textContent = 'Checking…'; tvInstall(inp.value, function (e) { if (e) { err.textContent = e; return; } m3uHome(); }); };
+  inp.onkeyup = function (ev) { if ((ev.keyCode || 0) === 13) go.onok(); };
+  chips.appendChild(add); form.appendChild(inp); form.appendChild(err); form.appendChild(go);
+  box.appendChild(chips); box.appendChild(form); into.appendChild(box);
+}
 function m3uHome() {
   clear('Live TV');
+  tvAddonsBox(main); var tvBox = el('div'); main.appendChild(tvBox); tvRows(tvBox);
+  main.appendChild(el('div', 'sec', 'Playlists'));
   main.appendChild(el('p', 'muted', 'Add the channel playlist (M3U / M3U8 link or file) from your TV provider. Its channels show up here, grouped like a guide. Saved on this device only.'));
   var inp = el('input', 'fin f'), add = el('div', 'wbtn f', 'Add playlist');
   inp.placeholder = 'Playlist link: https://…/playlist.m3u';
@@ -2374,7 +2435,7 @@ function settings() {
   addons().forEach(function (u, idx) {
     var it = ibtn('item', 'trash', u); it.onok = function () { var a = addons(); a.splice(idx, 1); saveAddons(a); settings(); }; main.appendChild(it);
   });
-  if (!IS_TV) { main.appendChild(el('div', 'sec', 'The 3BodyFlix app')); appBtn(main); }
+  if (!IS_TV && !IN_APP) { main.appendChild(el('div', 'sec', 'The 3BodyFlix app')); appBtn(main); }
   main.appendChild(el('div', 'sec', 'iPhone converter'));
   main.appendChild(el('p', 'muted', 'Plays MKV titles inside the site on iPhone. Start the converter on your computer (converter/start.cmd), then type the code it shows here once.'));
   var ci = el('input', 'fin f'), cs = el('div', 'autherr'), cb = el('div', 'wbtn f', CONV_CODE ? 'Check / change code' : 'Save code');
@@ -3480,14 +3541,17 @@ function unlockMusic() { // iPhone: a tap must touch the audio element before a 
 var installEvt = null;
 window.addEventListener('beforeinstallprompt', function (ev) { ev.preventDefault(); installEvt = ev; });
 function appInstalled() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
-function getApp() {
-  if (appInstalled()) return alert('3BodyFlix is already installed on this device.');
-  if (installEvt) { installEvt.prompt(); installEvt = null; return; }
-  alert(IS_IOS ? 'iPhone / iPad: in Safari tap the Share button, then "Add to Home Screen". 3BodyFlix opens full screen with its own icon.'
-    : /Android/.test(UA) ? 'Android: open the browser menu (⋮) and tap "Install app" or "Add to Home screen".'
-    : 'Windows / Mac: in Chrome or Edge, click the install icon at the right end of the address bar, or open the menu and choose "Install 3BodyFlix".');
+var APP_DL = 'https://github.com/xt11x/3bodyflix/releases/download/apps/';
+function appBtn(into) {
+  if (IN_APP || appInstalled()) return;
+  var box = el('div', 'getapps');
+  [['download', 'Android (APK)', APP_DL + '3BodyFlix.apk'], ['download', 'Windows (EXE)', APP_DL + '3BodyFlix.exe']].forEach(function (x) {
+    var b = ibtn('btn redbtn f getapp', x[0], x[1]); b.onok = function () { location.href = x[2]; }; box.appendChild(b);
+  });
+  var i = ibtn('btn ghost f getapp', 'download', 'iPhone');
+  i.onok = function () { alert('iPhone / iPad: open 3BodyFlix in Safari, tap the Share button, then "Add to Home Screen". It opens full screen with its own icon.'); };
+  box.appendChild(i); into.appendChild(box);
 }
-function appBtn(into) { var b = ibtn('btn redbtn f getapp', 'download', 'Get the app — Android, iPhone, Windows'); b.onok = getApp; into.appendChild(b); return b; }
 function musicPage() {
   clear('Music');
   var hasAd = mAddons().length;
