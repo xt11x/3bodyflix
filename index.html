@@ -1005,11 +1005,11 @@ html:not(.inmusic) #mbar{display:none !important}
 <div id="dbg">v16 · no JS yet</div>
 <script>
 // Diagnostics for the TV: shows script errors on screen (old engines may reject newer syntax)
-window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v50 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
-document.getElementById('dbg').textContent = 'v50';
+window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v51 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
+document.getElementById('dbg').textContent = 'v51';
 </script>
 <script>
-var APP_VERSION = 'v50';
+var APP_VERSION = 'v51';
 var IN_APP = /^3bodyflix$|\.3bodyflix\.local$/.test(location.hostname);
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_APP) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 (function () {
@@ -3470,12 +3470,12 @@ function amPlay(s, list) {
     }, 12000);
   })();
 }
-function amSearch(into, text) { // one request (Apple limits how often one address may ask); albums come from the songs
+function amSearch(into, text, fallback) { // one request (Apple limits how often one address may ask); albums come from the songs
   var sec = el('div'); into.appendChild(sec); sec.appendChild(el('div', 'sec', 'Apple Music'));
   var wait = el('p', 'muted', 'Searching…'); sec.appendChild(wait);
   rawGet(ITUNES + 'search?media=music&entity=song&limit=30&term=' + encodeURIComponent(text), function (r) {
     if (wait.parentNode) wait.parentNode.removeChild(wait);
-    if (!r) { if (sec.parentNode) sec.parentNode.removeChild(sec); return; }
+    if (!r) { if (sec.parentNode) sec.parentNode.removeChild(sec); if (fallback) fallback(); return; }
     var songs = (r.results || []).filter(function (x) { return x.trackId && x.trackName; });
     if (!mRows(sec, songs.map(amSong))) return sec.appendChild(el('p', 'muted', 'No songs found.'));
     var aSeen = {}, artists = songs.filter(function (x) { if (!x.artistId || aSeen[x.artistId]) return false; aSeen[x.artistId] = 1; return true; });
@@ -3603,7 +3603,7 @@ function musicPage() {
   var catBox = el('div');
   var inp = el('input', 'srch f'), res = el('div'), timer = null;
   inp.placeholder = 'Search songs, artists, albums…'; inp.setAttribute('autocomplete', 'off'); inp.style.marginTop = '8px';
-  inp.oninput = function () { clearTimeout(timer); timer = setTimeout(function () { var t = inp.value.trim(); res.innerHTML = ''; if (!t) return; amSearch(res, t); if (hasAd) mSearch(res, t); }, 350); };
+  inp.oninput = function () { clearTimeout(timer); timer = setTimeout(function () { var t = inp.value.trim(); res.innerHTML = ''; if (!t) return; amSearch(res, t, hasAd ? function () { mSearch(res, t); } : null); }, 350); };
   main.appendChild(inp); main.appendChild(res);
   var mine = readJSON('musicArtists', []);
   if (mine.length) { var yr = el('div', 'row'), ys = el('div', 'strip'); yr.appendChild(el('h2', '', 'Your artists')); yr.appendChild(ys); main.appendChild(yr); mine.forEach(function (x) { amArtCard(ys, x); }); }
