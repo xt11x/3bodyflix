@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'app.threebodyflix'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'app.threebodyflix'
+        minSdk 24
+        targetSdk 34
+        versionCode Integer.parseInt(System.getenv('BUILD_NUMBER') ?: '1')
+        versionName '1.' + (System.getenv('BUILD_NUMBER') ?: '0')
+    }
+    buildTypes {
+        // shortcut: signed with the build machine's debug key, so a new build may need the old app removed first;
+        // move to a fixed release key (stored as a repo secret) before sharing widely.
+        release { minifyEnabled false; signingConfig signingConfigs.debug }
+    }
+}
