@@ -977,11 +977,11 @@ html:not(.tv) #foot{border-top:1px solid rgba(255,255,255,.08)}
 <div id="dbg">v16 · no JS yet</div>
 <script>
 // Diagnostics for the TV: shows script errors on screen (old engines may reject newer syntax)
-window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v45 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
-document.getElementById('dbg').textContent = 'v45';
+window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v46 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
+document.getElementById('dbg').textContent = 'v46';
 </script>
 <script>
-var APP_VERSION = 'v45';
+var APP_VERSION = 'v46';
 if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 (function () {
   try {
@@ -3276,7 +3276,7 @@ function rbGet(q, cb) { // only https streams play on an https site; drop repeat
 function stArt(s) {
   var a = el('div', 'st-art'), nm = String(s.name || '?').trim();
   a.appendChild(el('span', '', nm.charAt(0).toUpperCase()));
-  if (/^https:/.test(s.favicon || '')) { var im = el('img'); im.alt = ''; im.src = s.favicon; im.onerror = function () { if (im.parentNode) im.parentNode.removeChild(im); }; a.appendChild(im); }
+  if (/^https:/.test(s.favicon || '')) { var im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.src = s.favicon; im.onerror = function () { if (im.parentNode) im.parentNode.removeChild(im); }; a.appendChild(im); }
   return a;
 }
 function stRow(into, title, q) {
@@ -3321,16 +3321,73 @@ function mTrack(ad, t) { // an addon track in the same shape the mini player use
   return { stationuuid: ad.id + ':' + t.id, name: String(t.title || ''), country: String(t.artist || ''), track: true, ad: ad, tid: String(t.id),
     favicon: /^https:\/\//.test(t.artworkURL || '') ? t.artworkURL : '', url_resolved: /^https?:\/\//.test(t.streamURL || '') ? t.streamURL : '' };
 }
-function mTrackList(into, ad, tracks) {
-  var list = (tracks || []).filter(function (t) { return t && t.id && t.title; }).slice(0, 50).map(function (t) { return mTrack(ad, t); });
-  list.forEach(function (s, i) {
+function mRows(into, list) {
+  list.forEach(function (s) {
     var r = el('div', 'mt f'); r.setAttribute('data-id', s.stationuuid);
     r.appendChild(stArt(s)); var tx = el('div', 'mt-t'); tx.appendChild(el('b', '', s.name)); tx.appendChild(el('small', '', s.country)); r.appendChild(tx);
-    var d = +(tracks[i] && tracks[i].duration) || 0; if (d) r.appendChild(el('span', 'mt-d', fmtTime(d)));
+    if (s.dur) r.appendChild(el('span', 'mt-d', fmtTime(s.dur)));
     r.onok = function () { unlockMusic(); stFails = 0; playStation(s, list); };
     into.appendChild(r);
   });
   return list.length;
+}
+function mTrackList(into, ad, tracks) {
+  return mRows(into, (tracks || []).filter(function (t) { return t && t.id && t.title; }).slice(0, 50).map(function (t) { var s = mTrack(ad, t); s.dur = +t.duration || 0; return s; }));
+}
+// ---------- Apple Music catalog (iTunes Search API: public, no key, open to websites) ----------
+// A catalog song plays from the listener's music addons (matched by artist + title); without a match, Apple's 30 s preview.
+var ITUNES = 'https://itunes.apple.com/';
+function amSong(x) {
+  return { stationuuid: 'am:' + x.trackId, name: String(x.trackName || ''), country: String(x.artistName || ''), track: true, am: x, url_resolved: '',
+    dur: Math.round((+x.trackTimeMillis || 0) / 1000), favicon: /^https:\/\//.test(x.artworkUrl100 || '') ? x.artworkUrl100.replace('100x100bb', '300x300bb') : '' };
+}
+function amNorm(t) { return String(t || '').toLowerCase().replace(/\(.*?\)|\[.*?\]|\bfeat\..*$/g, '').replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ').trim(); }
+console.assert(amNorm('Wahdon (Live) [Remastered]') === 'wahdon' && amNorm('Song feat. X') === 'song', 'amNorm');
+function amPlay(s, list) {
+  var ads = mAddons(), x = s.am, want = amNorm(x.trackName), i = 0;
+  renderBar('Finding it in your addons…');
+  (function next() {
+    if (nowSt !== s) return;
+    var ad = ads[i++];
+    if (!ad) { // no addon has it: Apple's official preview
+      if (!/^https:\/\//.test(x.previewUrl || '')) { renderBar('Not available — add a music addon'); return; }
+      s.url_resolved = x.previewUrl; s.country = x.artistName + ' · 30 s preview'; return playStation(s, list);
+    }
+    rawGet(mUrl(ad, '/search', 'q=' + encodeURIComponent(x.artistName + ' ' + x.trackName)), function (r) {
+      if (nowSt !== s) return;
+      var hit = ((r && r.tracks) || []).filter(function (t) { var n = amNorm(t && t.title); return t && t.id && n && (n.indexOf(want) >= 0 || want.indexOf(n) >= 0); })[0];
+      if (!hit) return next();
+      var m = mTrack(ad, hit); m.name = s.name; m.country = s.country; m.favicon = s.favicon || m.favicon; m.dur = s.dur;
+      var k = list.indexOf(s); if (k >= 0) list[k] = m; // next / previous keep the addon version
+      playStation(m, list);
+    }, 12000);
+  })();
+}
+function amSearch(into, text) { // one request (Apple limits how often one address may ask); albums come from the songs
+  var sec = el('div'); into.appendChild(sec); sec.appendChild(el('div', 'sec', 'Apple Music'));
+  var wait = el('p', 'muted', 'Searching…'); sec.appendChild(wait);
+  rawGet(ITUNES + 'search?media=music&entity=song&limit=30&term=' + encodeURIComponent(text), function (r) {
+    if (wait.parentNode) wait.parentNode.removeChild(wait);
+    if (!r) { if (sec.parentNode) sec.parentNode.removeChild(sec); return; }
+    var songs = (r.results || []).filter(function (x) { return x.trackId && x.trackName; });
+    if (!mRows(sec, songs.map(amSong))) return sec.appendChild(el('p', 'muted', 'No songs found.'));
+    var seen = {}, al = songs.filter(function (x) { if (!x.collectionId || seen[x.collectionId]) return false; seen[x.collectionId] = 1; return true; });
+    var row = el('div', 'row'), strip = el('div', 'strip'); row.appendChild(el('h2', '', 'Albums')); row.appendChild(strip); sec.appendChild(row);
+    al.forEach(function (x) {
+      var c = el('div', 'st f'); c.appendChild(stArt({ name: x.collectionName, favicon: /^https:\/\//.test(x.artworkUrl100 || '') ? x.artworkUrl100.replace('100x100bb', '300x300bb') : '' }));
+      c.appendChild(el('b', '', x.collectionName)); c.appendChild(el('small', '', x.artistName));
+      c.onok = function () { amAlbum(x); }; strip.appendChild(c);
+    });
+  }, 15000);
+}
+function amAlbum(x) {
+  show(function () {
+    clear(x.collectionName); main.appendChild(el('p', 'muted', x.artistName + (x.releaseDate ? ' · ' + String(x.releaseDate).slice(0, 4) : '')));
+    var box = el('div'); main.appendChild(box);
+    get(ITUNES + 'lookup?entity=song&id=' + x.collectionId, function (r) {
+      if (!mRows(box, ((r && r.results) || []).filter(function (t) { return t.wrapperType === 'track' && t.trackName; }).map(amSong))) msg('No songs found.');
+    });
+  }, '/music/album', x.collectionName);
 }
 function mOpen(ad, kind, item) { // album / artist / playlist: the addon's detail endpoint gives the track list
   show(function () {
@@ -3398,11 +3455,11 @@ function appBtn(into) { var b = ibtn('btn redbtn f getapp', 'download', 'Get the
 function musicPage() {
   clear('Music');
   var hasAd = mAddons().length;
-  main.appendChild(el('p', 'muted', hasAd ? 'Search your music addons, or listen to live radio below.' : 'Add a music addon (Eclipse addons work) to search and play songs, or listen to live radio below.'));
+  main.appendChild(el('p', 'muted', hasAd ? 'Search the Apple Music catalog: songs play from your music addons. Live radio below.' : 'Search the Apple Music catalog (30-second previews), or add a music addon (Eclipse addons work) for full songs. Live radio below.'));
   mAddonsBox(main);
   var inp = el('input', 'srch f'), res = el('div'), timer = null;
-  inp.placeholder = hasAd ? 'Search songs, artists, albums…' : 'Search radio stations: Sumer, Quran, pop, jazz…'; inp.setAttribute('autocomplete', 'off'); inp.style.marginTop = '8px';
-  inp.oninput = function () { clearTimeout(timer); timer = setTimeout(function () { var t = inp.value.trim(); res.innerHTML = ''; if (!t) return; if (hasAd) mSearch(res, t); stRow(res, 'Radio: “' + t + '”', 'name=' + encodeURIComponent(t)); }, 350); };
+  inp.placeholder = 'Search songs, artists, albums, radio…'; inp.setAttribute('autocomplete', 'off'); inp.style.marginTop = '8px';
+  inp.oninput = function () { clearTimeout(timer); timer = setTimeout(function () { var t = inp.value.trim(); res.innerHTML = ''; if (!t) return; amSearch(res, t); if (hasAd) mSearch(res, t); stRow(res, 'Radio: “' + t + '”', 'name=' + encodeURIComponent(t)); }, 350); };
   main.appendChild(inp); main.appendChild(res);
   [['Iraq', 'countrycode=IQ'], ['Arabic hits', 'language=arabic&tag=pop'], ['Quran', 'tag=quran'], ['Top worldwide', ''], ['Chill & lofi', 'tag=lofi'], ['Jazz', 'tag=jazz']]
     .forEach(function (r) { stRow(main, r[0], r[1]); });
@@ -3411,6 +3468,7 @@ function musicPage() {
 var mHls = null;
 function playStation(s, list) {
   nowSt = s; stList = list || [s];
+  if (s.am && !s.url_resolved) return amPlay(s, stList);
   if (mHls) { try { mHls.destroy(); } catch (e) {} mHls = null; }
   if (s.track && !s.url_resolved) {
     renderBar('Loading…');
