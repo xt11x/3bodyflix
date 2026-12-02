@@ -1122,6 +1122,24 @@ html.playing #top,html.playing #mbar{display:none !important}
 .xs-src span{font-size:.85em;color:#cfcfd6;white-space:pre-line;word-break:break-word}
 .xs-q .chip{margin:0 8px 8px 0}
 .hcat{display:inline-block;margin:0 0 14px}
+/* v56 */
+.provh .provn{color:#e50914}
+.provtabs{display:-webkit-box;display:flex;overflow-x:auto;padding:2px 2px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.provtabs::-webkit-scrollbar{display:none}
+.provt{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;-webkit-box-flex:0;flex:none;margin-right:12px;padding:14px 26px 14px 16px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer;-webkit-transition:background .2s,border-color .2s,-webkit-transform .2s;transition:background .2s,border-color .2s,transform .2s}
+.provt.sel{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.38)}
+.provt.on,.provt:hover{-webkit-transform:translateY(-2px);transform:translateY(-2px);border-color:rgba(255,255,255,.3)}
+.provl{width:36px;height:36px;border-radius:9px;margin-right:14px;background:#26262f center/cover no-repeat;-webkit-box-flex:0;flex:none;text-align:center;line-height:36px;font-weight:800;color:#fff}
+.provt b{font-size:19px;white-space:nowrap}
+.mobile .provt{padding:9px 14px 9px 9px;border-radius:12px;margin-right:8px}
+.mobile .provl{width:26px;height:26px;line-height:26px;border-radius:7px;margin-right:9px;font-size:12px}
+.mobile .provt b{font-size:14px}
+html.desk.gate #top{display:none}
+html.desk.gate #main{padding-left:0 !important}
+html.desk .plist{zoom:1.2}
+.plist{padding-top:14px}
+html:not(.tv) .ptile.on .pav,html:not(.tv) .ptile:hover .pav{-webkit-transform:translateY(-6px) scale(1.04);transform:translateY(-6px) scale(1.04)}
+.avq{margin:0 0 14px}
 </style>
 </head>
 <body>
@@ -1153,11 +1171,11 @@ html.playing #top,html.playing #mbar{display:none !important}
 <div id="dbg">v16 · no JS yet</div>
 <script>
 // Diagnostics for the TV: shows script errors on screen (old engines may reject newer syntax)
-window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v55 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
-document.getElementById('dbg').textContent = 'v55';
+window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v56 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
+document.getElementById('dbg').textContent = 'v56';
 </script>
 <script>
-var APP_VERSION = 'v55';
+var APP_VERSION = 'v56';
 var IN_APP = /^3bodyflix$|\.3bodyflix\.local$/.test(location.hostname) || /3BodyFlixApp/.test(navigator.userAgent);
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_APP) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 (function () {
@@ -1602,6 +1620,7 @@ function home() {
     });
   }
   TROWS.forEach(function (r, ri) {
+    if (ri === 1 && !isKids()) providerRow();
     if (ri === 3 && !IS_TV && !IN_APP && !appInstalled()) appSection();
     var R = newRow(r[0], function () { show(browseRow(r), '/browse/' + slug(r[0]), r[0]); });
     get(tmdb(r[1], r[3]), function (res) {
@@ -2391,6 +2410,11 @@ var AV_BG = ['#e50914', '#2563eb', '#16a34a', '#f59e0b', '#9333ea', '#db2777', '
 var AV_DB_BG = 'b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf';
 var AV_SEEDS = ['Felix', 'Luna', 'Max', 'Milo', 'Nova', 'Zara', 'Leo', 'Kai', 'Ruby', 'Oscar', 'Nala', 'Rocky', 'Coco', 'Jade', 'Finn', 'Sage'];
 var AV_SETS = [['Characters', 'avataaars'], ['Adventurers', 'adventurer'], ['Robots', 'bottts'], ['Fun', 'fun-emoji'], ['Smiles', 'big-smile'], ['Sketch', 'notionists'], ['Portraits', 'lorelei']];
+function avName(v) { // words the avatar search matches
+  var o = /^o:(\d+)$/.exec(v), d = /^db:([a-z-]+):(\w+)$/.exec(v);
+  if (o) return +o[1] < 30 ? ['panda', 'cat', 'robot', 'alien', 'ghost', 'monster'][o[1] % 6] : 'original';
+  return d ? d[1].replace(/-/g, ' ') + ' ' + d[2] : /^img:/.test(v) ? 'photo picture' : 'classic';
+}
 function avatarSVG(i) {
   if (typeof i === 'string') {
     var m = /^db:([a-z-]+):([A-Za-z0-9]+)$/.exec(i);
@@ -2589,7 +2613,19 @@ function editProfile(id) {
     nm.oninput = function () { cnt.textContent = nm.value.length + '/20'; cap.textContent = nm.value || 'New profile'; };
     right.appendChild(nm);
     right.appendChild(el('div', 'flabel', 'Picture'));
+    var avq = el('input', 'fin f avq'); avq.placeholder = 'Search avatars: panda, robot, cat, adventurer…'; avq.setAttribute('autocomplete', 'off');
+    right.appendChild(avq);
     var grid = el('div', 'avgrid'), opts = [];
+    avq.oninput = function () { // filter by kind, style or section; empty sections hide
+      var q = avq.value.trim().toLowerCase(), head = null, shown = 0;
+      function close() { if (head) head.style.display = shown ? '' : 'none'; }
+      [].forEach.call(grid.children, function (c) {
+        if (/\bavsec\b/.test(c.className)) { close(); head = c; shown = 0; return; }
+        if (!/\bavopt\b/.test(c.className)) return;
+        var ok = !q || String(c._n || '').indexOf(q) >= 0; c.style.display = ok ? '' : 'none'; if (ok) shown++;
+      });
+      close();
+    };
     function pickAv(val, o) {
       p.av = val; big.innerHTML = avatarSVG(val);
       opts.forEach(function (x) { x.className = x.className.replace(/ sel\b/g, ''); });
@@ -2598,7 +2634,7 @@ function editProfile(id) {
     function section(title, vals) {
       grid.appendChild(el('div', 'avsec', title));
       vals.forEach(function (val) {
-        var o = el('div', 'avopt f' + (p.av === val ? ' sel' : '')); o.innerHTML = avatarSVG(val);
+        var o = el('div', 'avopt f' + (p.av === val ? ' sel' : '')); o.innerHTML = avatarSVG(val); o._n = (title + ' ' + avName(val)).toLowerCase();
         o.onok = function () { pickAv(val, o); };
         grid.appendChild(o); opts.push(o);
       });
@@ -4064,6 +4100,35 @@ var installEvt = null;
 window.addEventListener('beforeinstallprompt', function (ev) { ev.preventDefault(); installEvt = ev; });
 function appInstalled() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
 var APP_DL = 'https://github.com/xt11x/3bodyflix/releases/download/apps/';
+// [name, TMDB watch-provider id (for the logo), TMDB network id (the service's own shows)]
+var PROVIDERS = [['Netflix', 8, 213], ['Prime Video', 9, 1024], ['HBO Max', 1899, 49], ['Disney+', 337, 2739], ['Apple TV+', 350, 2552], ['Paramount+', 531, 4330], ['Hulu', 15, 453]];
+function providerRow() {
+  var sec = el('div', 'row provrow'), h2 = el('h2', 'provh'), tabs = el('div', 'provtabs'), strip = el('div', 'strip'), btns = [], logos = [];
+  sec.appendChild(h2); sec.appendChild(tabs); sec.appendChild(strip); main.appendChild(sec); reveal(sec);
+  var cur = Math.min(PROVIDERS.length - 1, +localStorage.provSel || 0);
+  function pick(i) {
+    cur = i; try { localStorage.provSel = i; } catch (e) {}
+    h2.innerHTML = ''; h2.appendChild(document.createTextNode('Only on ')); h2.appendChild(el('span', 'provn', PROVIDERS[i][0]));
+    btns.forEach(function (b, k) { b.className = b.className.replace(/ sel\b/g, '') + (k === i ? ' sel' : ''); });
+    strip.innerHTML = '';
+    for (var k = 0; k < 7; k++) { var sk = el('div', 'wc skw' + (MOBILE ? ' pt' : '')); sk.appendChild(el('div', 'ph sk')); sk.appendChild(el('div', 'skl sk')); strip.appendChild(sk); }
+    get(tmdb('/discover/tv', 'with_networks=' + PROVIDERS[i][2] + '&sort_by=popularity.desc&vote_count.gte=50'), function (r) {
+      if (cur !== i) return;
+      var metas = ((r && r.results) || []).map(function (x) { return fromTmdb(x, 'tv'); }).filter(function (x) { return x && (x.poster || x.background); }).slice(0, 20);
+      if (!metas.length) { strip.innerHTML = ''; return strip.appendChild(el('p', 'muted', 'Nothing to show right now.')); }
+      strip.innerHTML = ''; metas.forEach(function (m) { wcard(m, strip); });
+    });
+  }
+  PROVIDERS.forEach(function (pv, i) {
+    var b = el('div', 'provt f'), lg = el('span', 'provl', pv[0].charAt(0));
+    b.appendChild(lg); b.appendChild(el('b', '', pv[0])); b.onok = function () { pick(i); };
+    tabs.appendChild(b); btns.push(b); logos.push(lg);
+  });
+  get(tmdb('/watch/providers/tv', 'watch_region=US'), function (r) { // the services' logos
+    ((r && r.results) || []).forEach(function (x) { PROVIDERS.forEach(function (pv, i) { if (pv[1] === x.provider_id && x.logo_path) { logos[i].textContent = ''; logos[i].style.backgroundImage = 'url(' + TIMG + 'w92' + x.logo_path + ')'; } }); });
+  });
+  pick(cur);
+}
 function appSection() { // home: a clear place to get the apps
   var ap = el('div', 'appsec'); ap.appendChild(el('h2', '', 'Get the 3BodyFlix app'));
   ap.appendChild(el('p', 'muted', 'Android and Windows: opens even where the website is blocked, and plays more Live TV channels.'));
