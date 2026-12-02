@@ -973,6 +973,7 @@ html:not(.inmusic) #mbar{display:none !important}
 .mobile .mb-ly{font-size:12px;padding:6px 9px !important}
 .getapps{margin:14px 0 8px}
 .getapps .getapp{margin:0 10px 10px 0}
+.st.art .st-art{border-radius:50%}
 </style>
 </head>
 <body>
@@ -1004,11 +1005,11 @@ html:not(.inmusic) #mbar{display:none !important}
 <div id="dbg">v16 · no JS yet</div>
 <script>
 // Diagnostics for the TV: shows script errors on screen (old engines may reject newer syntax)
-window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v49 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
-document.getElementById('dbg').textContent = 'v49';
+window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v50 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
+document.getElementById('dbg').textContent = 'v50';
 </script>
 <script>
-var APP_VERSION = 'v49';
+var APP_VERSION = 'v50';
 var IN_APP = /^3bodyflix$|\.3bodyflix\.local$/.test(location.hostname);
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_APP) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 (function () {
@@ -1070,7 +1071,7 @@ function isF(e) { return e && typeof e.className === 'string' && /(^| )f( |$)/.t
 function isHttp(u) { return typeof u === 'string' && /^https?:\/\//.test(u); }
 var DEFAULT_ADDONS = ['https://3body-self.vercel.app/manifest.json'];
 function addons() { try { return JSON.parse(localStorage.addons) || DEFAULT_ADDONS.slice(); } catch (e) { return DEFAULT_ADDONS.slice(); } }
-function saveAddons(a) { localStorage.addons = JSON.stringify(a); }
+function saveAddons(a) { localStorage.addons = JSON.stringify(a); syncSoon(); }
 function base(url) { return url.replace(/\/manifest\.json$/, '').replace(/\/$/, ''); }
 // Browsers can only play http(s) streams; torrent (infoHash) streams need the Stremio server.
 // Hindi-dubbed / dual-audio releases usually default to Hindi audio, so they are dropped (user wants English audio).
@@ -1851,7 +1852,7 @@ function tvInstall(url, cb) {
     if (!m || !m.id || !cats || !cats.length) return cb('This addon has no live TV catalogs (or it does not let websites read it).');
     var list = tvAddons().filter(function (x) { return x.id !== String(m.id); });
     list.push({ id: String(m.id), name: String(m.name || m.id).slice(0, 40), base: base, cats: cats });
-    localStorage.tvAddons = JSON.stringify(list); cb(null);
+    localStorage.tvAddons = JSON.stringify(list); syncSoon(); cb(null);
   }, 15000);
 }
 function tvPlay(ad, ch) { // a channel: the addon's streams, the first one a browser can play
@@ -1885,7 +1886,7 @@ function tvAddonsBox(into) {
   var box = el('div', 'maddons'), chips = el('div');
   tvAddons().forEach(function (ad) {
     var c = el('span', 'chip f', ad.name + '  ✕'); c.title = 'Remove ' + ad.name;
-    c.onok = function () { if (!confirm('Remove the addon "' + ad.name + '"?')) return; localStorage.tvAddons = JSON.stringify(tvAddons().filter(function (x) { return x.id !== ad.id; })); m3uHome(); };
+    c.onok = function () { if (!confirm('Remove the addon "' + ad.name + '"?')) return; localStorage.tvAddons = JSON.stringify(tvAddons().filter(function (x) { return x.id !== ad.id; })); syncSoon(); m3uHome(); };
     chips.appendChild(c);
   });
   var add = el('span', 'chip f', '+ Add live TV addon'), form = el('div', 'madd'), inp = el('input', 'fin f'), go = el('div', 'wbtn f', 'Install'), err = el('div', 'autherr');
@@ -1907,7 +1908,7 @@ function m3uHome() {
     var u = inp.value.trim();
     if (!isHttp(u)) return alert('URL must start with http:// or https://');
     var a = m3uLists(); if (!a.some(function (x) { return x.url === u; })) a.push({ url: u, name: u.split('/').pop().split('?')[0] || u });
-    localStorage.m3u = JSON.stringify(a); m3uHome();
+    localStorage.m3u = JSON.stringify(a); syncSoon(); m3uHome();
   };
   main.appendChild(inp); main.appendChild(add);
   if (window.FileReader) { // phones / PCs: open a playlist file directly
@@ -1926,7 +1927,7 @@ function m3uHome() {
   m3uLists().forEach(function (x, i) {
     var it = ibtn('item', 'list', x.name), del = ibtn('chip', 'trash', 'Remove');
     it.onok = function () { show(m3uLoad(x)); }; main.appendChild(it);
-    del.onok = function () { var a = m3uLists(); a.splice(i, 1); localStorage.m3u = JSON.stringify(a); m3uHome(); };
+    del.onok = function () { var a = m3uLists(); a.splice(i, 1); localStorage.m3u = JSON.stringify(a); syncSoon(); m3uHome(); };
     main.appendChild(del); first = first || it;
   });
   setFocus(first || inp);
@@ -2005,9 +2006,11 @@ function setAuth(token, user) {
   else { localStorage.removeItem('authToken'); localStorage.removeItem('authUser'); }
 }
 function readJSON(k, d) { try { return JSON.parse(localStorage[k]) || d; } catch (e) { return d; } }
+var SYNC_KEYS = ['addons', 'musicAddons', 'tvAddons', 'm3u']; // account-wide: movie, music and TV addons, playlists
 function syncPayload() {
   var ps = profilesList(), data = {};
   ps.forEach(function (p) { data[p.id] = { cw: readJSON('p:' + p.id + ':cw', []), list: readJSON('p:' + p.id + ':list', []) }; });
+  data._settings = {}; SYNC_KEYS.forEach(function (k) { if (localStorage[k]) data._settings[k] = readJSON(k, []); });
   return { profiles: ps, data: data };
 }
 var syncTimer = null, dataRev = 0;
@@ -2021,8 +2024,14 @@ function syncSoon() {
 function applyServerData(d) {
   if (!d || !d.profiles || !d.profiles.length) return false;
   localStorage.profiles = JSON.stringify(d.profiles);
-  var data = d.data || {};
-  for (var pid in data) if (data.hasOwnProperty(pid)) {
+  var data = d.data || {}, st = data._settings;
+  if (st) SYNC_KEYS.forEach(function (k) { // union of this device's list and the account's list
+    if (!Array.isArray(st[k])) return;
+    var seen = {}, out = [];
+    st[k].concat(readJSON(k, [])).forEach(function (x) { var key = typeof x === 'string' ? x : x && (x.id || x.url); if (key && !seen[key]) { seen[key] = 1; out.push(x); } });
+    localStorage[k] = JSON.stringify(out);
+  });
+  for (var pid in data) if (data.hasOwnProperty(pid) && pid !== '_settings') {
     var mine = readJSON('p:' + pid + ':cw', []), theirs = data[pid].cw || [], by = {};
     mine.concat(theirs).forEach(function (x) { if (x && x.vid && (!by[x.vid] || (x.at || 0) > (by[x.vid].at || 0))) by[x.vid] = x; });
     var cw = []; for (var k in by) if (by.hasOwnProperty(k)) cw.push(by[k]);
@@ -3380,7 +3389,7 @@ function mInstall(url, cb) {
     if (!m || !m.id || !m.name || !canSearch) return cb('This link is not a music addon, or it does not let websites read it.');
     var list = mAddons().filter(function (x) { return x.id !== String(m.id); });
     list.push({ catalogs: mCats(m), id: String(m.id), name: String(m.name).slice(0, 40), icon: /^https:\/\//.test(m.icon || '') ? m.icon : '', base: base, settings: Array.isArray(m.settings) ? m.settings.slice(0, 20) : [] });
-    localStorage.musicAddons = JSON.stringify(list); cb(null);
+    localStorage.musicAddons = JSON.stringify(list); syncSoon(); cb(null);
   }, 15000);
 }
 function mCats(m) { // only the row types the Music section can show
@@ -3442,6 +3451,7 @@ function amNorm(t) { return String(t || '').toLowerCase().replace(/\(.*?\)|\[.*?
 console.assert(amNorm('Wahdon (Live) [Remastered]') === 'wahdon' && amNorm('Song feat. X') === 'song', 'amNorm');
 function amPlay(s, list) {
   var ads = mAddons(), x = s.am, want = amNorm(x.trackName), i = 0;
+  amRemember(x);
   renderBar('Finding it in your addons…');
   (function next() {
     if (nowSt !== s) return;
@@ -3468,6 +3478,9 @@ function amSearch(into, text) { // one request (Apple limits how often one addre
     if (!r) { if (sec.parentNode) sec.parentNode.removeChild(sec); return; }
     var songs = (r.results || []).filter(function (x) { return x.trackId && x.trackName; });
     if (!mRows(sec, songs.map(amSong))) return sec.appendChild(el('p', 'muted', 'No songs found.'));
+    var aSeen = {}, artists = songs.filter(function (x) { if (!x.artistId || aSeen[x.artistId]) return false; aSeen[x.artistId] = 1; return true; });
+    var arow = el('div', 'row'), astrip = el('div', 'strip'); arow.appendChild(el('h2', '', 'Artists')); arow.appendChild(astrip); sec.appendChild(arow);
+    artists.forEach(function (x) { amArtCard(astrip, x); });
     var seen = {}, al = songs.filter(function (x) { if (!x.collectionId || seen[x.collectionId]) return false; seen[x.collectionId] = 1; return true; });
     var row = el('div', 'row'), strip = el('div', 'strip'); row.appendChild(el('h2', '', 'Albums')); row.appendChild(strip); sec.appendChild(row);
     al.forEach(function (x) {
@@ -3476,6 +3489,36 @@ function amSearch(into, text) { // one request (Apple limits how often one addre
       c.onok = function () { amAlbum(x); }; strip.appendChild(c);
     });
   }, 15000);
+}
+function amArtCard(strip, x) {
+  var c = el('div', 'st f art'); c.appendChild(stArt({ name: x.artistName, favicon: /^https:\/\//.test(x.artworkUrl100 || '') ? x.artworkUrl100.replace('100x100bb', '300x300bb') : '' }));
+  c.appendChild(el('b', '', x.artistName)); c.appendChild(el('small', '', 'Artist'));
+  c.onok = function () { amArtist(x); }; strip.appendChild(c);
+}
+function amArtist(x) { // an artist: their songs, then their albums (Apple Music catalog)
+  show(function () {
+    clear(x.artistName);
+    var top = el('div'), albums = el('div'); main.appendChild(el('div', 'sec', 'Songs')); main.appendChild(top); main.appendChild(albums);
+    get(ITUNES + 'lookup?entity=song&limit=30&id=' + x.artistId, function (r) {
+      if (!mRows(top, ((r && r.results) || []).filter(function (t) { return t.wrapperType === 'track' && t.trackName; }).map(amSong))) top.appendChild(el('p', 'muted', 'No songs found.'));
+      get(ITUNES + 'lookup?entity=album&limit=30&id=' + x.artistId, function (a) {
+        var al = ((a && a.results) || []).filter(function (t) { return t.wrapperType === 'collection' && t.collectionId; });
+        if (!al.length) return;
+        var row = el('div', 'row'), strip = el('div', 'strip'); row.appendChild(el('h2', '', 'Albums')); row.appendChild(strip); albums.appendChild(row);
+        al.forEach(function (c) {
+          var card = el('div', 'st f'); card.appendChild(stArt({ name: c.collectionName, favicon: /^https:\/\//.test(c.artworkUrl100 || '') ? c.artworkUrl100.replace('100x100bb', '300x300bb') : '' }));
+          card.appendChild(el('b', '', c.collectionName)); card.appendChild(el('small', '', String(c.releaseDate || '').slice(0, 4)));
+          card.onok = function () { amAlbum(c); }; strip.appendChild(card);
+        });
+      });
+    });
+  }, '/music/artist', x.artistName);
+}
+function amRemember(x) { // "Your artists": the last artists you played
+  if (!x || !x.artistId) return;
+  var l = readJSON('musicArtists', []).filter(function (a) { return a.artistId !== x.artistId; });
+  l.unshift({ artistId: x.artistId, artistName: x.artistName, artworkUrl100: x.artworkUrl100 });
+  localStorage.musicArtists = JSON.stringify(l.slice(0, 20));
 }
 function amAlbum(x) {
   show(function () {
@@ -3524,7 +3567,7 @@ function mAddonsBox(into) {
   var box = el('div', 'maddons'), chips = el('div');
   mAddons().forEach(function (ad) {
     var c = el('span', 'chip f', ad.name + '  ✕'); c.title = 'Remove ' + ad.name;
-    c.onok = function () { if (!confirm('Remove the addon "' + ad.name + '"?')) return; localStorage.musicAddons = JSON.stringify(mAddons().filter(function (x) { return x.id !== ad.id; })); musicPage(); };
+    c.onok = function () { if (!confirm('Remove the addon "' + ad.name + '"?')) return; localStorage.musicAddons = JSON.stringify(mAddons().filter(function (x) { return x.id !== ad.id; })); syncSoon(); musicPage(); };
     chips.appendChild(c);
   });
   var add = el('span', 'chip f', '+ Add music addon'), form = el('div', 'madd'), inp = el('input', 'fin f'), go = el('div', 'wbtn f', 'Install'), err = el('div', 'autherr');
@@ -3561,7 +3604,10 @@ function musicPage() {
   var inp = el('input', 'srch f'), res = el('div'), timer = null;
   inp.placeholder = 'Search songs, artists, albums…'; inp.setAttribute('autocomplete', 'off'); inp.style.marginTop = '8px';
   inp.oninput = function () { clearTimeout(timer); timer = setTimeout(function () { var t = inp.value.trim(); res.innerHTML = ''; if (!t) return; amSearch(res, t); if (hasAd) mSearch(res, t); }, 350); };
-  main.appendChild(inp); main.appendChild(res); main.appendChild(catBox); mCatalogRows(catBox);
+  main.appendChild(inp); main.appendChild(res);
+  var mine = readJSON('musicArtists', []);
+  if (mine.length) { var yr = el('div', 'row'), ys = el('div', 'strip'); yr.appendChild(el('h2', '', 'Your artists')); yr.appendChild(ys); main.appendChild(yr); mine.forEach(function (x) { amArtCard(ys, x); }); }
+  main.appendChild(catBox); mCatalogRows(catBox);
   setFocus(inp);
 }
 var mHls = null;
