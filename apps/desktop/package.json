@@ -1,0 +1,22 @@
+{
+  "name": "3bodyflix",
+  "productName": "3BodyFlix",
+  "version": "1.0.0",
+  "description": "3BodyFlix for Windows",
+  "author": "Abdullah Mohammed",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "app.threebodyflix.desktop",
+    "productName": "3BodyFlix",
+    "files": ["main.js", "site/**"],
+    "win": { "target": "portable", "icon": "site/icon-512.png", "artifactName": "3BodyFlix.exe" }
+  }
+}
