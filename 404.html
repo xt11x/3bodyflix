@@ -1170,6 +1170,85 @@ html:not(.tv) .ptile.on .pav,html:not(.tv) .ptile:hover .pav{-webkit-transform:t
 .mobile .arh-c .ic{width:20px;height:20px}
 .mobile .arh-p,.mobile .arh-p.on{width:62px;height:62px}
 .mobile .arh-p .ic{width:26px;height:26px}
+/* v60 */
+.dtabs,.dbar{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;overflow-x:auto;scrollbar-width:none;padding:2px 0 12px}
+.dtabs::-webkit-scrollbar,.dbar::-webkit-scrollbar{display:none}
+.dtabs .chip,.dbar .chip{-webkit-box-flex:0;flex:none;margin-right:10px;white-space:nowrap}
+.dbar .dfb{margin-left:auto}
+.dgrid .card{position:relative}
+.tbadge{position:absolute;top:8px;left:8px;padding:2px 7px;border-radius:5px;background:rgba(0,0,0,.7);color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em}
+.dmore{display:block;margin:24px auto;max-width:240px;text-align:center}
+.dfil{position:fixed;top:0;left:0;right:0;bottom:0;z-index:60;background:rgba(0,0,0,.45)}
+.dfil-b{position:absolute;top:0;right:0;bottom:0;width:460px;max-width:100%;overflow-y:auto;padding:26px;box-sizing:border-box;background:#14141b;border-left:1px solid rgba(255,255,255,.08);animation:dfilIn .3s cubic-bezier(.2,.7,.2,1)}
+@keyframes dfilIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.dfil-h{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;-webkit-box-pack:justify;justify-content:space-between;font-size:26px;margin-bottom:6px}
+.dfil-x{cursor:pointer;padding:6px 12px;border-radius:8px}
+.dfil-t{margin:20px 0 8px;color:#9a9aa3;font-weight:700}
+.dfil .chip{margin:0 8px 8px 0}
+.dfil-btns{display:-webkit-box;display:flex;margin-top:26px}
+.dfil-btns div{-webkit-box-flex:1;flex:1;text-align:center;margin-right:10px}
+.hfil{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;flex-wrap:wrap;margin:6px 0 12px}
+.hfil .chip{margin:0 10px 10px 0}
+.hsrch{max-width:420px;margin-bottom:6px}
+.hgrp{margin:22px 0 10px;color:#9a9aa3;font-weight:700;letter-spacing:.03em}
+.hrow{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;max-width:1100px;padding:12px 16px;margin:0 0 10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+.hrow img{width:54px;height:80px;-o-object-fit:cover;object-fit:cover;border-radius:8px;-webkit-box-flex:0;flex:none;margin-right:16px;background:#1d1d26}
+.hrow .ht{-webkit-box-flex:1;flex:1;min-width:0}
+.hrow .ht b{display:block;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow .ht small{color:#9a9aa3}
+.hbar{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;margin-top:8px}
+.hbar span{-webkit-box-flex:1;flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;margin-right:10px}
+.hbar span i{display:block;height:100%;background:#e50914}
+.hbar em{font-style:normal;color:#9a9aa3;font-size:13px;width:44px}
+.hbtn{width:44px;height:44px;border-radius:50%;display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center;background:rgba(255,255,255,.08);margin-left:10px;cursor:pointer;-webkit-box-flex:0;flex:none}
+.hbtn .ic{width:20px;height:20px}
+.hbtn.on,.hbtn:hover{background:#fff;color:#0a0a10}
+.mobile .hrow{padding:10px}
+.mobile .hrow img{width:42px;height:62px;margin-right:10px}
+.mobile .hbtn{width:36px;height:36px;margin-left:6px}
+.sx{display:-webkit-box;display:flex;margin:12px 0 34px;min-height:300px}
+.sx-s{-webkit-box-flex:0;flex:none;width:210px;max-height:540px;overflow-y:auto;margin-right:34px;padding-right:12px;border-right:1px solid rgba(255,255,255,.08);scrollbar-width:none}
+.sx-sn{display:-webkit-box;display:flex;-webkit-box-align:baseline;align-items:baseline;padding:4px 0 4px 14px;border-left:3px solid transparent;cursor:pointer;color:rgba(255,255,255,.28);-webkit-transition:color .2s;transition:color .2s}
+.sx-sn b{font-size:56px;font-weight:800;line-height:1.05;margin-right:10px}
+.sx-sn small{font-size:14px;opacity:0;white-space:nowrap;-webkit-transition:opacity .2s;transition:opacity .2s}
+.sx-sn.sel{border-left-color:#e50914;color:#fff}
+.sx-sn.sel small{opacity:.75}
+.sx-sn.on,.sx-sn:hover{color:rgba(255,255,255,.8)}
+.sx-p{-webkit-box-flex:1;flex:1;min-width:0}
+.sx-e{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;animation:popIn .4s cubic-bezier(.2,.9,.3,1.1)}
+.sx-img{-webkit-box-flex:0;flex:none;width:52%;height:0;padding-bottom:29.25%;border-radius:18px;background:#1d1d26 center/cover no-repeat;box-shadow:0 20px 50px rgba(0,0,0,.5);margin-right:32px;cursor:pointer}
+.sx-img.on{box-shadow:0 0 0 3px #fff,0 20px 50px rgba(0,0,0,.5)}
+.sx-t{-webkit-box-flex:1;flex:1;min-width:0}
+.sx-n{color:#ff4d57;font-weight:800;letter-spacing:.06em;font-size:15px}
+.sx-t h3{font-size:34px;margin:6px 0 4px}
+.sx-t small{color:#9a9aa3}
+.sx-t p{color:#c9c9d1;max-height:7.6em;overflow:hidden;margin:10px 0 16px}
+.sx-d{display:-webkit-box;display:flex;flex-wrap:wrap;margin:28px 0 10px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
+.sx-dot{display:-webkit-box;display:flex;-webkit-box-orient:vertical;flex-direction:column;-webkit-box-align:center;align-items:center;width:46px;margin-bottom:10px;cursor:pointer}
+.sx-dot i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.25);margin-bottom:6px;-webkit-transition:-webkit-transform .2s;transition:transform .2s}
+.sx-dot b{font-size:13px;color:rgba(255,255,255,.5);font-weight:600}
+.sx-dot.seen i{background:#e50914}
+.sx-dot.cur i{background:#fff;box-shadow:0 0 0 4px rgba(229,9,20,.55);-webkit-transform:scale(1.25);transform:scale(1.25)}
+.sx-dot.cur b{color:#fff}
+.sx-dot.on i,.sx-dot:hover i{-webkit-transform:scale(1.45);transform:scale(1.45)}
+.sx-f{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center}
+.sx-f .chip{margin-left:14px}
+.mobile .sx{display:block}
+.mobile .sx-s{width:auto;max-height:none;display:-webkit-box;display:flex;overflow-x:auto;border:0;margin:0 0 14px;padding:0}
+.mobile .sx-sn{-webkit-box-flex:0;flex:none;border-left:0;border-bottom:3px solid transparent;padding:2px 10px}
+.mobile .sx-sn b{font-size:34px;margin:0}
+.mobile .sx-sn small{display:none}
+.mobile .sx-sn.sel{border-bottom-color:#e50914}
+.mobile .sx-e{display:block}
+.mobile .sx-img{width:100%;padding-bottom:56.25%;margin:0 0 12px}
+.mobile .sx-t h3{font-size:22px}
+.mobile .sx-dot{width:36px}
+.hold{position:fixed;z-index:70;min-width:230px;padding:12px;border-radius:16px;background:rgba(24,24,32,.94);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 60px rgba(0,0,0,.6);animation:popIn .25s cubic-bezier(.2,.9,.3,1.2)}
+.hold b{display:block;margin:2px 6px 10px;font-size:15px;color:#cfcfd6;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hold-b{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;padding:11px 12px;border-radius:10px;cursor:pointer;font-size:16px}
+.hold-b .ic{width:20px;height:20px;margin-right:10px}
+.hold-b.on,.hold-b:hover{background:rgba(255,255,255,.1)}
+.card,.wc{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </style>
 </head>
 <body>
@@ -1201,11 +1280,11 @@ html:not(.tv) .ptile.on .pav,html:not(.tv) .ptile:hover .pav{-webkit-transform:t
 <div id="dbg">v16 · no JS yet</div>
 <script>
 // Diagnostics for the TV: shows script errors on screen (old engines may reject newer syntax)
-window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v59 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
-document.getElementById('dbg').textContent = 'v59';
+window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v60 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
+document.getElementById('dbg').textContent = 'v60';
 </script>
 <script>
-var APP_VERSION = 'v59';
+var APP_VERSION = 'v60';
 var IN_APP = /^3bodyflix$|\.3bodyflix\.local$/.test(location.hostname) || /3BodyFlixApp/.test(navigator.userAgent);
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_APP) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 (function () {
@@ -1246,6 +1325,7 @@ var ICONS = {
   chevd: '<path d="M6 9l6 6 6-6"/>',
   heart: '<path d="M12 20s-7-4.4-9.3-9.1C1.3 7.6 3.6 4 7 4c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.4 0 5.7 3.6 4.3 6.9C19 15.6 12 20 12 20z"/>',
   shuffle: '<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
+  compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2.2 5-4.8 2.2 2.2-5z"/>',
   history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
   download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
@@ -1451,7 +1531,42 @@ function openTrailer(yt) {
   trailerEl.innerHTML = ''; trailerEl.appendChild(f);
   trailerEl.style.display = 'block'; closeBtn.style.display = 'block';
 }
+var holdT = null, holdEl = null, holdX = 0, holdY = 0, holdAt = 0, holdCard = null;
+function closeHold() { if (holdEl && holdEl.parentNode) holdEl.parentNode.removeChild(holdEl); holdEl = null; }
+function holdMenu(c) { // a film / series card held down: Add to My List, More info
+  var m = c._m; if (!m || !(m.id || m.tmdb) || !m.type) return;
+  closeHold(); c._held = holdAt = new Date().getTime(); holdCard = c;
+  var on = inList(m.id), box = el('div', 'hold'), r = c.getBoundingClientRect();
+  var add = ibtn('hold-b', on ? 'check' : 'plus', on ? 'Remove from My List' : 'Add to My List'), info = ibtn('hold-b', 'info', 'More info');
+  add.onok = function () {
+    if (new Date().getTime() - holdAt < 450) return; // the finger that opened the menu is still lifting
+    function go() { var now = toggleList(m); toast(now ? 'Added to My List' : 'Removed from My List'); closeHold(); }
+    if (m.id) return go();
+    toImdb(m, function (id) { if (!id) { toast('Could not add this title'); return closeHold(); } m.id = id; go(); }); // TMDB titles: find the IMDb id first
+  };
+  info.onok = function () { if (new Date().getTime() - holdAt < 450) return; closeHold(); openAny(m); };
+  box.appendChild(el('b', '', m.name || '')); box.appendChild(add); box.appendChild(info);
+  document.body.appendChild(box); holdEl = box;
+  var bw = box.offsetWidth, bh = box.offsetHeight;
+  box.style.left = Math.max(8, Math.min(innerWidth - bw - 8, r.left + r.width / 2 - bw / 2)) + 'px';
+  box.style.top = (r.bottom + bh + 8 < innerHeight ? r.bottom + 8 : Math.max(8, r.top - bh - 8)) + 'px'; // beside the card, not under the finger
+  setFocus(add);
+  try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
+}
+function cardOf(t) { while (t && t !== document.body) { if (t._m) return t; t = t.parentNode; } return null; }
+document.addEventListener('touchstart', function (e) {
+  clearTimeout(holdT); var c = cardOf(e.target); if (!c || !e.touches[0]) return;
+  holdX = e.touches[0].clientX; holdY = e.touches[0].clientY;
+  holdT = setTimeout(function () { holdMenu(c); }, 520);
+}, { passive: true, capture: true }); // capture: rows that swipe must not hide the touch
+document.addEventListener('touchmove', function (e) { var t = e.touches[0]; if (t && (Math.abs(t.clientX - holdX) > 10 || Math.abs(t.clientY - holdY) > 10)) clearTimeout(holdT); }, { passive: true, capture: true });
+document.addEventListener('touchend', function () { clearTimeout(holdT); if (holdEl && holdCard) holdCard._held = holdAt = new Date().getTime(); }, { passive: true, capture: true }); // lifting the finger is not a tap on the card
+document.addEventListener('contextmenu', function (e) { var c = cardOf(e.target); if (!c || !c._m.type) return; e.preventDefault(); holdMenu(c); });
+document.addEventListener('mousedown', function (e) { if (holdEl && !holdEl.contains(e.target) && new Date().getTime() - holdAt > 700) closeHold(); }, true); // not the mouse event a touch makes
+var dfilEl = null;
 function back() {
+  if (holdEl) return closeHold();
+  if (dfilEl && dfilEl.parentNode) { dfilEl.parentNode.removeChild(dfilEl); dfilEl = null; return; }
   if (typeof lyrEl !== 'undefined' && /\bon\b/.test(lyrEl.className)) { closeLyrics(); var tp = stack[stack.length - 1]; if (tp && tp._url) history.pushState(null, '', tp._url); return; }
   if (typeof npEl !== 'undefined' && /\bon\b/.test(npEl.className)) { closeNow(); var tq = stack[stack.length - 1]; if (tq && tq._url) history.pushState(null, '', tq._url); return; }
   if (typeof qsb !== 'undefined' && qsOpen()) { closeQS(); var top = stack[stack.length - 1]; if (top && top._url) history.pushState(null, '', top._url); return; }
@@ -1471,7 +1586,7 @@ function card(m, parent, rank) {
   if (rating(m)) c.appendChild(el('span', 'rate', '★ ' + rating(m)));
   else if (+String(m.releaseInfo || '').slice(0, 4) >= new Date().getFullYear()) c.appendChild(el('span', 'rate new', 'NEW'));
   if (rank) c.appendChild(el('span', 'rank', '#' + rank));
-  c.onok = function () { openAny(m); };
+  c._m = m; c.onok = function () { if (new Date().getTime() - (c._held || 0) < 900) return; openAny(m); }; // a hold opened the menu instead
   parent.appendChild(c);
   return c;
 }
@@ -1491,7 +1606,7 @@ function wcard(m, parent, topN, big) {
   c.appendChild(ph); c.appendChild(el('h3', '', m.name));
   var bits = [rating(m) ? '\u2605 ' + rating(m) : '', m.releaseInfo, m.type === 'series' ? 'Show' : m.type === 'movie' ? 'Movie' : ''].filter(function (b) { return b; });
   c.appendChild(el('small', '', bits.join(' \u00b7 ')));
-  c.onok = function () { openAny(m); };
+  c._m = m; c.onok = function () { if (new Date().getTime() - (c._held || 0) < 900) return; openAny(m); }; // a hold opened the menu instead
   parent.appendChild(c);
   return c;
 }
@@ -1623,10 +1738,10 @@ function home() {
   }
   var cw = watched();
   if (cw.length) {
-    var r0 = newRow('Continue Watching' + (curProf() ? ' \u2014 ' + curProf().name : '')); r0.strip.innerHTML = '';
+    var r0 = newRow('Continue Watching' + (curProf() ? ' \u2014 ' + curProf().name : ''), function () { show(historyPage, '/history', 'Watch History'); }); r0.strip.innerHTML = '';
     cw.forEach(function (x) {
       var c = wcard({ name: x.label, poster: x.poster, background: x.bg, _land: true }, r0.strip), bar = el('div', 'prog'), fill = el('i');
-      c.firstChild.appendChild(el('span', 'left', fmtTime(Math.max(0, x.d - x.t)) + ' left'));
+      c.firstChild.appendChild(el('span', 'left', fmtLeft(x.d - x.t) + ' left'));
       fill.style.width = Math.round(x.t / x.d * 100) + '%'; bar.appendChild(fill); c.appendChild(bar);
       c.onok = function () { autoPlay(x.type, x.vid, x.label, { id: x.metaId, type: x.mtype, name: x.name, poster: x.poster, background: x.bg }); };
       if (x === cw[0]) prefetch(x.type, x.vid);
@@ -1715,6 +1830,10 @@ function catalogs() {
     main.appendChild(el('div', 'sec', title));
     entries.forEach(function (e) { var c = e[2] ? ibtn('chip', e[2], e[0]) : el('div', 'chip f', e[0]); c.onok = e[1]; main.appendChild(c); first = first || c; });
   }
+  sec('Browse', [
+    ['Discover', function () { show(discoverPage, '/discover', 'Discover'); }, 'compass'],
+    ['Watch History', function () { show(historyPage, '/history', 'Watch History'); }, 'history']
+  ]);
   sec('Top Lists', [
     ['Best Movies of All Time', function () { show(best('movie'), '/top/movies', 'Best Movies of All Time'); }, 'trophy'],
     ['Best Series of All Time', function () { show(best('series'), '/top/shows', 'Best Shows of All Time'); }, 'trophy'],
@@ -1928,30 +2047,46 @@ function detail(type, id) {
       var seasons = [];
       eps.forEach(function (v) { if (seasons.indexOf(v.season) < 0) seasons.push(v.season); });
       seasons.sort(function (a, b) { return (a === 0) - (b === 0) || a - b; }); // specials last
-      var chipsBox = el('div'), epBox = el('div');
-      inner.appendChild(chipsBox); main.appendChild(epBox);
-      function pick(sn, chip) {
-        [].forEach.call(chipsBox.childNodes, function (c) { c.className = c.className.replace(/ sel\b/g, ''); });
-        chip.className += ' sel';
-        epBox.innerHTML = '';
-        eps.forEach(function (v) {
-          if (v.season !== sn) return;
-          var e = el('div', 'ep f'), img = el('img'), when = v.released ? String(v.released).slice(0, 10) : '';
-          if (isHttp(v.thumbnail)) img.src = v.thumbnail;
-          e.appendChild(img); e.appendChild(el('b', '', (v.name || v.title || 'Episode ' + v.episode)));
-          e.appendChild(el('small', '', 'Episode ' + v.episode + (when ? '  \u00b7  ' + when : '')));
-          e.onok = function () { playEp(v); };
-          epBox.appendChild(e);
-        });
+      if (!seasons.length) return msg('No episodes listed.');
+      var sx = el('div', 'sx'), scol = el('div', 'sx-s'), pane = el('div', 'sx-p'); sx.appendChild(scol); sx.appendChild(pane); main.appendChild(sx);
+      function isSeen(v) { return !!seenMap()[v.id]; }
+      function setSeen(list, on) { var s = seenMap(); list.forEach(function (v) { if (on) s[v.id] = 1; else delete s[v.id]; }); localStorage[pkey('seen')] = JSON.stringify(s); syncSoon(); }
+      function showSeason(sn, focusEp) {
+        [].forEach.call(scol.childNodes, function (c) { c.className = c.className.replace(/ sel\b/g, '') + (c._s === sn ? ' sel' : ''); });
+        var list = eps.filter(function (v) { return v.season === sn; });
+        var cur = focusEp || list.filter(function (v) { return startEp && v.id === startEp.id; })[0] || list.filter(function (v) { return !isSeen(v); })[0] || list[0];
+        pane.innerHTML = '';
+        var box = el('div', 'sx-e'), dots = el('div', 'sx-d'), foot = el('div', 'sx-f');
+        pane.appendChild(box); pane.appendChild(dots); pane.appendChild(foot);
+        function showEp(v) {
+          cur = v; box.innerHTML = '';
+          var im = el('div', 'sx-img'), pic = isHttp(v.thumbnail) ? v.thumbnail : isHttp(m.background) ? m.background : '';
+          if (pic) im.style.backgroundImage = 'url(' + JSON.stringify(pic) + ')';
+          im.className += ' f'; im.onok = function () { playEp(v); };
+          var tx = el('div', 'sx-t'), when = v.released ? String(v.released).slice(0, 10) : '';
+          tx.appendChild(el('div', 'sx-n', (sn === 0 ? 'SPECIAL' : 'S' + pad2(sn)) + ' · E' + pad2(v.episode) + (isSeen(v) ? '  ·  WATCHED' : '')));
+          tx.appendChild(el('h3', '', v.name || v.title || 'Episode ' + v.episode));
+          if (when) tx.appendChild(el('small', '', when));
+          if (v.overview || v.description) tx.appendChild(el('p', '', v.overview || v.description));
+          var pb = ibtn('btn', 'play', 'Play E' + v.episode); pb.onok = function () { playEp(v); };
+          var mw = ibtn('chip', 'check', isSeen(v) ? 'Watched ✓' : 'Mark watched'); mw.onok = function () { setSeen([v], !isSeen(v)); showSeason(sn, v); };
+          tx.appendChild(pb); tx.appendChild(mw); box.appendChild(im); box.appendChild(tx);
+          [].forEach.call(dots.childNodes, function (d) { d.className = 'sx-dot f' + (d._v === v ? ' cur' : '') + (isSeen(d._v) ? ' seen' : ''); });
+        }
+        list.forEach(function (v) { var d = el('span', 'sx-dot f'); d._v = v; d.title = 'E' + v.episode + (v.name ? ' · ' + v.name : ''); d.appendChild(el('i')); d.appendChild(el('b', '', String(v.episode))); d.onok = function () { showEp(v); }; dots.appendChild(d); });
+        var n = list.filter(isSeen).length;
+        foot.appendChild(el('span', 'muted', n + ' of ' + list.length + ' watched'));
+        var ms = ibtn('chip', 'check', n === list.length ? 'Unmark season' : 'Mark season watched'); ms.onok = function () { setSeen(list, n !== list.length); showSeason(sn, cur); }; foot.appendChild(ms);
+        showEp(cur);
       }
       seasons.forEach(function (sn) {
-        var c = el('div', 'chip f', sn === 0 ? 'Specials' : 'Season ' + sn);
-        c.onok = function () { pick(sn, c); setFocus(epBox.firstChild); };
-        chipsBox.appendChild(c);
+        var c = el('div', 'sx-sn f'), l = eps.filter(function (v) { return v.season === sn; }); c._s = sn;
+        c.appendChild(el('b', '', sn === 0 ? 'SP' : pad2(sn)));
+        c.appendChild(el('small', '', l.length + ' episodes' + (l[0] && l[0].released ? ' · ' + String(l[0].released).slice(0, 4) : '')));
+        c.onok = function () { showSeason(sn); }; scol.appendChild(c);
       });
-      if (!seasons.length) return msg('No episodes listed.');
-      pick(seasons[0], chipsBox.firstChild);
-      setFocus(inner.querySelector('.btn') || chipsBox.firstChild);
+      showSeason(startEp ? startEp.season : seasons[0]);
+      setFocus(inner.querySelector('.btn') || scol.firstChild);
     });
   };
 }
@@ -2285,7 +2420,7 @@ function readJSON(k, d) { try { return JSON.parse(localStorage[k]) || d; } catch
 var SYNC_KEYS = ['addons', 'musicAddons', 'tvAddons', 'm3u', 'likedSongs', 'musicArtists', 'homeCats']; // account-wide: movie, music and TV addons, playlists
 function syncPayload() {
   var ps = profilesList(), data = {};
-  ps.forEach(function (p) { data[p.id] = { cw: readJSON('p:' + p.id + ':cw', []), list: readJSON('p:' + p.id + ':list', []) }; });
+  ps.forEach(function (p) { data[p.id] = { cw: readJSON('p:' + p.id + ':cw', []), list: readJSON('p:' + p.id + ':list', []), hist: readJSON('p:' + p.id + ':hist', []), seen: readJSON('p:' + p.id + ':seen', {}) }; });
   data._settings = {}; SYNC_KEYS.forEach(function (k) { if (localStorage[k]) data._settings[k] = readJSON(k, []); });
   return { profiles: ps, data: data };
 }
@@ -2319,6 +2454,12 @@ function applyServerData(d, firstSignIn) {
     var seen = {}, list = [];
     (data[pid].list || []).concat(readJSON('p:' + pid + ':list', [])).forEach(function (x) { if (x && x.id && !seen[x.id]) { seen[x.id] = 1; list.push(x); } });
     localStorage['p:' + pid + ':list'] = JSON.stringify(list.slice(0, 200));
+    var hb = {}, hl = []; // history: newest entry per video; watched episodes: union
+    (data[pid].hist || []).concat(readJSON('p:' + pid + ':hist', [])).forEach(function (x) { if (x && x.vid && (!hb[x.vid] || (x.at || 0) > (hb[x.vid].at || 0))) hb[x.vid] = x; });
+    for (var hk in hb) if (hb.hasOwnProperty(hk)) hl.push(hb[hk]);
+    hl.sort(function (a, b) { return (b.at || 0) - (a.at || 0); }); localStorage['p:' + pid + ':hist'] = JSON.stringify(hl.slice(0, 100));
+    var sm = readJSON('p:' + pid + ':seen', {}), ss = data[pid].seen || {};
+    for (var sk in ss) if (ss.hasOwnProperty(sk)) sm[sk] = 1; localStorage['p:' + pid + ':seen'] = JSON.stringify(sm);
   }
   if (!profilesList().some(function (p) { return p.id === profile; })) { profile = ''; localStorage.removeItem('profile'); }
   if (upload) syncSoon();
@@ -2565,6 +2706,142 @@ function listBtn(m, cls) {
   b.onok = function () { var now = toggleList(m); setIbtn(b, now ? 'check' : 'plus', 'My List'); };
   return b;
 }
+var DISC = { src: 'tmdb', type: 'all', sort: 'pop', genres: [], yr: '', rate: 0 };
+function discQuery(kind) { // TMDB discover query for one media type
+  var mv = kind === 'movie', date = mv ? 'primary_release_date' : 'first_air_date', today = new Date().toISOString().slice(0, 10), lte = today;
+  var p = ['include_adult=false', 'sort_by=' + { pop: 'popularity.desc', top: 'vote_average.desc', 'new': date + '.desc', az: (mv ? 'title' : 'name') + '.asc' }[DISC.sort]];
+  p.push('vote_count.gte=' + (DISC.sort === 'top' ? 300 : DISC.rate ? 100 : DISC.sort === 'pop' ? 0 : 20));
+  var g = DISC.genres.map(function (n) { return (mv ? TG_MOVIE : TG_TV)[n]; }).filter(Boolean);
+  if (g.length) p.push('with_genres=' + g.filter(function (x, i) { return g.indexOf(x) === i; }).join('|'));
+  if (DISC.yr) { var y = DISC.yr.split('-'); p.push(date + '.gte=' + y[0] + '-01-01'); if (y[1] + '-12-31' < today) lte = y[1] + '-12-31'; }
+  p.push(date + '.lte=' + lte);
+  if (DISC.rate) p.push('vote_average.gte=' + DISC.rate);
+  return p.join('&');
+}
+function discoverPage() {
+  clear('Discover');
+  var v = view, sub = el('p', 'muted', 'Movies and TV shows'), tabs = el('div', 'dtabs'), bar = el('div', 'dbar'), grid = el('div', 'dgrid'), more = el('div', 'wbtn f dmore', 'Load more');
+  main.appendChild(sub); main.appendChild(tabs); main.appendChild(bar); main.appendChild(grid); main.appendChild(more);
+  var page = 0, skip = 0, busy = false, ended = false, seen = {}, first = null;
+  function tab(label, key) { var c = el('span', 'chip f' + (DISC.src === key ? ' sel' : ''), label); c.onok = function () { DISC.src = key; discoverPage(); }; tabs.appendChild(c); first = first || c; return c; }
+  tab('TMDB', 'tmdb');
+  var cats = {};
+  addons().forEach(function (u) { // every addon catalog that needs no extra input becomes a tab
+    var base = u.replace(/\/manifest\.json(\?.*)?$/i, '');
+    get(u, function (m) {
+      if (v !== view || !m) return;
+      (m.catalogs || []).filter(function (c) { return c && c.id && /^(movie|series)$/.test(c.type) && !(c.extra || []).some(function (x) { return x && x.isRequired; }) && !(c.extraRequired || []).length; }).forEach(function (c) {
+        var key = base + '|' + c.type + '|' + c.id; cats[key] = { base: base, type: c.type, id: c.id };
+        tab((c.name || c.id) + ' · ' + (c.type === 'movie' ? 'Movies' : 'Series'), key);
+        if (DISC.src === key && !page && !skip) load();
+      });
+    });
+  });
+  if (DISC.src === 'tmdb') {
+    [['pop', 'Popular'], ['top', 'Top rated'], ['new', 'Newest'], ['az', 'A-Z']].forEach(function (o) { var c = el('span', 'chip f' + (DISC.sort === o[0] ? ' sel' : ''), o[1]); c.onok = function () { DISC.sort = o[0]; discoverPage(); }; bar.appendChild(c); });
+    var n = (DISC.type !== 'all' ? 1 : 0) + DISC.genres.length + (DISC.yr ? 1 : 0) + (DISC.rate ? 1 : 0);
+    var fb = ibtn('chip dfb', 'grid', 'Filters' + (n ? ' (' + n + ')' : '')); fb.onok = discFilters; bar.appendChild(fb);
+  }
+  function add(list) {
+    list.forEach(function (m) { var k = m && (m.id || (m.type || '') + ':' + (m.tmdb || m.name)); if (!k || seen[k]) return; seen[k] = 1; var c = card(m, grid); /* TMDB titles get their IMDb id later */ if (m.type === 'series') c.appendChild(el('span', 'tbadge', 'SERIES')); });
+  }
+  function done(got) { busy = false; if (!got) { ended = true; more.style.display = 'none'; if (!grid.firstChild) grid.appendChild(el('p', 'muted', 'Nothing found. Try other filters.')); } }
+  function load() {
+    if (busy || ended || v !== view) return; busy = true;
+    if (DISC.src !== 'tmdb') {
+      var c = cats[DISC.src]; if (!c) { busy = false; return; }
+      return get(c.base + '/catalog/' + c.type + '/' + encodeURIComponent(c.id) + (skip ? '/skip=' + skip : '') + '.json', function (r) {
+        if (v !== view) return;
+        var l = ((r && r.metas) || []).filter(function (x) { return x && x.id && x.poster; }).map(function (x) { if (!x.type) x.type = c.type; return x; });
+        skip += l.length; add(l); done(l.length);
+      });
+    }
+    page++;
+    var kinds = DISC.type === 'all' ? ['movie', 'tv'] : [DISC.type], got = [], left = kinds.length, total = 0;
+    kinds.forEach(function (k, i) {
+      get(tmdb('/discover/' + k, discQuery(k) + '&page=' + page), function (r) {
+        if (v !== view) return;
+        got[i] = ((r && r.results) || []).map(function (x) { return fromTmdb(x, k); }).filter(function (x) { return x && x.poster; });
+        total += (r && r.total_results) || 0;
+        if (--left) return;
+        var mix = []; for (var j = 0; j < 20; j++) kinds.forEach(function (kk, ii) { if (got[ii] && got[ii][j]) mix.push(got[ii][j]); }); // movies and shows side by side
+        if (page === 1) sub.textContent = (DISC.type === 'movie' ? 'Movies' : DISC.type === 'tv' ? 'TV shows' : 'Movies and TV shows') + ' · ' + total.toLocaleString() + ' titles';
+        add(mix); done(mix.length);
+      });
+    });
+  }
+  more.onok = load;
+  if (window.IntersectionObserver) new IntersectionObserver(function (e) { if (e[0].isIntersecting) load(); }, { rootMargin: '600px' }).observe(more);
+  if (DISC.src === 'tmdb') load();
+  setFocus(first);
+}
+function discFilters() {
+  if (dfilEl && dfilEl.parentNode) dfilEl.parentNode.removeChild(dfilEl);
+  var ov = el('div', 'dfil'), box = el('div', 'dfil-b'), draft = { type: DISC.type, genres: DISC.genres.slice(), yr: DISC.yr, rate: DISC.rate };
+  ov.appendChild(box); document.body.appendChild(ov); dfilEl = ov;
+  function close() { if (ov.parentNode) ov.parentNode.removeChild(ov); dfilEl = null; }
+  ov.onclick = function (e) { if (e.target === ov) close(); };
+  function render() {
+    box.innerHTML = '';
+    var hd = el('div', 'dfil-h'), x = el('span', 'f dfil-x', '✕'); x.onok = close; hd.appendChild(el('b', '', 'Filters')); hd.appendChild(x); box.appendChild(hd);
+    function group(title, opts, isOn, set) {
+      box.appendChild(el('div', 'dfil-t', title)); var g = el('div');
+      opts.forEach(function (o) { var c = el('span', 'chip f' + (isOn(o[0]) ? ' sel' : ''), o[1]); c.onok = function () { set(o[0]); render(); }; g.appendChild(c); });
+      box.appendChild(g);
+    }
+    var y = new Date().getFullYear();
+    group('Type', [['all', 'All'], ['movie', 'Movies'], ['tv', 'TV Shows']], function (k) { return draft.type === k; }, function (k) { draft.type = k; });
+    group('Genres', Object.keys(TG_MOVIE).map(function (n) { return [n, n]; }), function (n) { return draft.genres.indexOf(n) >= 0; }, function (n) { var i = draft.genres.indexOf(n); if (i >= 0) draft.genres.splice(i, 1); else draft.genres.push(n); });
+    group('Release year', [['', 'Any'], [y + '-' + y, 'This year'], ['2020-2029', '2020s'], ['2010-2019', '2010s'], ['2000-2009', '2000s'], ['1990-1999', '1990s'], ['1900-1989', 'Older']], function (k) { return draft.yr === k; }, function (k) { draft.yr = k; });
+    group('Rating', [[0, 'Any score'], [6, '★ 6+'], [7, '★ 7+'], [8, '★ 8+'], [9, '★ 9+']], function (k) { return +draft.rate === k; }, function (k) { draft.rate = k; });
+    var bt = el('div', 'dfil-btns'), rs = el('div', 'gbtn f', 'Reset'), go = el('div', 'wbtn f', 'Show results');
+    rs.onok = function () { draft = { type: 'all', genres: [], yr: '', rate: 0 }; render(); };
+    go.onok = function () { DISC.type = draft.type; DISC.genres = draft.genres; DISC.yr = draft.yr; DISC.rate = draft.rate; DISC.src = 'tmdb'; close(); discoverPage(); };
+    bt.appendChild(rs); bt.appendChild(go); box.appendChild(bt);
+    setFocus(x);
+  }
+  render();
+}
+var histF = 'all';
+function historyPage() { // everything this profile played: in progress and finished, newest first
+  clear('Watch History');
+  var all = histList(), q = '', seen = seenMap();
+  function done(x) { return seen[x.vid] || (x.d && x.t / x.d >= 0.9); }
+  var nf = all.filter(done).length;
+  main.appendChild(el('p', 'muted', all.length + ' titles · ' + nf + ' finished · ' + (all.length - nf) + ' in progress'));
+  var bar = el('div', 'hfil'), srch = el('input', 'fin f hsrch'), clr = ibtn('chip', 'trash', 'Clear all'), box = el('div'), first = null;
+  [['all', 'All'], ['movie', 'Movies'], ['series', 'Series'], ['prog', 'In progress'], ['done', 'Finished']].forEach(function (o) {
+    var n = all.filter(function (x) { return o[0] === 'all' || (o[0] === 'prog' ? !done(x) : o[0] === 'done' ? done(x) : (x.mtype || x.type) === o[0]); }).length;
+    var c = el('span', 'chip f' + (histF === o[0] ? ' sel' : ''), o[1] + '  ' + n); c.onok = function () { histF = o[0]; historyPage(); }; bar.appendChild(c); first = first || c;
+  });
+  clr.onok = function () { if (!confirm('Clear the whole watch history of this profile?')) return; localStorage[pkey('hist')] = '[]'; localStorage[pkey('cw')] = '[]'; syncSoon(); historyPage(); };
+  bar.appendChild(clr); srch.placeholder = 'Search history'; main.appendChild(bar); main.appendChild(srch); main.appendChild(box);
+  function render() {
+    box.innerHTML = ''; var grp = '', now = new Date(), day = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    var l = all.filter(function (x) {
+      if (histF === 'prog' && done(x) || histF === 'done' && !done(x)) return false;
+      if ((histF === 'movie' || histF === 'series') && (x.mtype || x.type) !== histF) return false;
+      return !q || String(x.label || x.name).toLowerCase().indexOf(q) >= 0;
+    });
+    if (!l.length) return box.appendChild(el('p', 'muted', all.length ? 'Nothing matches.' : 'Nothing watched yet on this profile.'));
+    l.forEach(function (x) {
+      var g = x.at >= day ? 'Today' : x.at >= day - 6 * 864e5 ? 'This week' : 'Earlier';
+      if (g !== grp) { grp = g; box.appendChild(el('div', 'hgrp', g)); }
+      var row = el('div', 'hrow'), im = el('img'), tx = el('div', 'ht'), pc = Math.min(100, Math.round((x.t || 0) / (x.d || 1) * 100)), fin = done(x);
+      im.alt = ''; if (isHttp(x.poster)) im.src = x.poster;
+      var ep = String(x.label || '').indexOf(' · ') > 0 ? String(x.label).split(' · ').pop() : '';
+      tx.appendChild(el('b', '', x.name || x.label));
+      tx.appendChild(el('small', '', ((x.mtype || x.type) === 'series' ? 'Series' : 'Movie') + (ep ? ' · ' + ep : '') + ' · ' + fmtAgo(x.at) + (fin ? ' · finished' : '')));
+      var hb = el('div', 'hbar'), track = el('span'), fill = el('i'); fill.style.width = (fin ? 100 : pc) + '%'; track.appendChild(fill); hb.appendChild(track); hb.appendChild(el('em', '', (fin ? 100 : pc) + '%')); tx.appendChild(hb);
+      var play = el('span', 'hbtn f'), del = el('span', 'hbtn f'); play.innerHTML = ico('play'); del.innerHTML = ico('trash'); play.title = fin ? 'Play again' : 'Resume'; del.title = 'Remove';
+      play.onok = function () { autoPlay(x.type, x.vid, x.label, { id: x.metaId, type: x.mtype, name: x.name, poster: x.poster, background: x.bg }); };
+      del.onok = function () { localStorage[pkey('hist')] = JSON.stringify(histList().filter(function (y) { return y.vid !== x.vid; })); localStorage[pkey('cw')] = JSON.stringify(watched().filter(function (y) { return y.vid !== x.vid; })); syncSoon(); all = histList(); render(); };
+      row.appendChild(im); row.appendChild(tx); row.appendChild(play); row.appendChild(del); box.appendChild(row);
+    });
+  }
+  srch.oninput = function () { q = srch.value.trim().toLowerCase(); render(); };
+  render(); setFocus(first);
+}
 function myListPage() {
   clear('My List');
   var l = myList();
@@ -2573,6 +2850,16 @@ function myListPage() {
   l.forEach(function (m) { var c = wcard(m, main); first = first || c; });
   setFocus(first);
 }
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function fmtLeft(s) { s = Math.max(0, Math.round(s / 60)); return s >= 60 ? Math.floor(s / 60) + ' h ' + (s % 60) + ' min' : s + ' min'; }
+function fmtAgo(t) { var s = (new Date().getTime() - t) / 1000; return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + 'm ago' : s < 86400 ? Math.round(s / 3600) + 'h ago' : Math.round(s / 86400) + 'd ago'; }
+function histList() { return profile ? readJSON(pkey('hist'), []) : []; }
+function seenMap() { return profile ? readJSON(pkey('seen'), {}) : {}; }
+function histAdd(t, d) { // Watch History keeps finished titles too; past 90% an episode counts as watched
+  var e = {}; for (var k in nowPlaying) e[k] = nowPlaying[k]; e.t = t; e.d = d; e.at = new Date().getTime();
+  var l = histList().filter(function (x) { return x.vid !== e.vid; }); l.unshift(e); localStorage[pkey('hist')] = JSON.stringify(l.slice(0, 100));
+  if (t / d >= 0.9) { var s = seenMap(); s[e.vid] = 1; localStorage[pkey('seen')] = JSON.stringify(s); }
+}
 function watched() { if (!profile) return []; try { return JSON.parse(localStorage[pkey('cw')]) || []; } catch (e) { return []; } }
 function saveProgress() {
   if (!nowPlaying || !profile) return;
@@ -2580,7 +2867,7 @@ function saveProgress() {
   if (!isFinite(d) || d < 120 || t < 15) return; // skip live streams, trailers and accidental starts
   var list = watched().filter(function (x) { return x.vid !== nowPlaying.vid; });
   if (t / d < 0.95) { var e = {}; for (var k in nowPlaying) e[k] = nowPlaying[k]; e.t = t; e.d = d; e.at = new Date().getTime(); list.unshift(e); }
-  localStorage[pkey('cw')] = JSON.stringify(list.slice(0, 30)); syncSoon();
+  localStorage[pkey('cw')] = JSON.stringify(list.slice(0, 30)); histAdd(t, d); syncSoon();
 }
 var managing = false;
 function gateOn() { if (!/ gate\b/.test(document.documentElement.className)) document.documentElement.className += ' gate'; }
@@ -3482,7 +3769,7 @@ pl.addEventListener('touchend', function (ev) {
 });
 $('nBtn').innerHTML = ico('next'); $('nBtn').title = 'Next episode';
 $('nBtn').onok = function () { if (nextEpFn) nextEpFn(); };
-video.onended = function () { if (nextEpFn) nextEpFn(); };
+video.onended = function () { if (nextEpFn && localStorage.autoNext !== '0') nextEpFn(); };
 video.onplay = function () { $('cPlay').innerHTML = $('mPlay').innerHTML = PAUSE_I; wake(); };
 video.onpause = function () { $('cPlay').innerHTML = $('mPlay').innerHTML = PLAY_I; saveProgress(); wake(); };
 $('mPlay').onok = function () { togglePlay(); };
@@ -4693,7 +4980,7 @@ musicEl.onerror = function () { // a dead station: move on to the next one (at m
 var nav = el('span'), topR = el('span');
 nav.id = 'nav'; topR.id = 'topR';
 top_.appendChild(nav); top_.appendChild(topR);
-var NAV_ICON = { Home: 'home', Movies: 'film', Shows: 'tv', Catalogs: 'grid', 'My List': 'star', 'Live TV': 'live', Music: 'music' };
+var NAV_ICON = { Discover: 'compass', History: 'history', Home: 'home', Movies: 'film', Shows: 'tv', Catalogs: 'grid', 'My List': 'star', 'Live TV': 'live', Music: 'music' };
 function topBtn(text, ok, parent) {
   var b = el('button', 'f');
   if (NAV_ICON[text]) setIbtn(b, NAV_ICON[text], text); else b.textContent = text;
@@ -4716,6 +5003,8 @@ topBtn('Catalogs', function () { show(catalogs, '/catalogs', 'Catalogs'); })._p 
 topBtn('My List', function () { show(myListPage, '/my-list', 'My List'); })._p = '/my-list';
 topBtn('Live TV', function () { show(m3uHome, '/live-tv', 'Live TV'); })._p = '/live-tv';
 topBtn('Music', function () { show(musicPage, '/music', 'Music'); })._p = '/music';
+topBtn('Discover', function () { show(discoverPage, '/discover', 'Discover'); })._p = '/discover';
+topBtn('History', function () { show(historyPage, '/history', 'Watch History'); })._p = '/history';
 nav.appendChild(el('span', 'nsep'));
 var srchBtn = el('button', 'f ib'); setIbtn(srchBtn, 'search', 'Search'); srchBtn.title = 'Search';
 srchBtn.onok = function () { if (IS_TV) show(searchPage(), '/search', 'Search'); else openQS(); };
@@ -4734,8 +5023,8 @@ var setBtn = el('button', 'f ib'); setIbtn(setBtn, 'gear', 'Settings'); setBtn.t
 setBtn.onok = function () { show(settings, '/settings', 'Settings'); };
 nav.appendChild(setBtn);
 // side-menu order (computers): Home, Search, Movies, Shows, Live TV, Music, My List, Catalogs, Settings … profile at the bottom
-if (!MOBILE && !IS_TV) [].forEach.call(nav.childNodes, function (b) { var o = { '/': 1, '/search': 2, '/movies': 3, '/shows': 4, '/live-tv': 5, '/music': 6, '/my-list': 7, '/catalogs': 8 }[b._p]; if (o && b.style) b.style.order = o; });
-if (!MOBILE && !IS_TV) { setBtn.style.order = 9; profBtn.style.order = 20; }
+if (!MOBILE && !IS_TV) [].forEach.call(nav.childNodes, function (b) { var o = { '/': 1, '/discover': 2, '/search': 3, '/movies': 4, '/shows': 5, '/live-tv': 6, '/music': 7, '/my-list': 8, '/history': 9, '/catalogs': 10 }[b._p]; if (o && b.style) b.style.order = o; });
+if (!MOBILE && !IS_TV) { setBtn.style.order = 11; profBtn.style.order = 20; }
 function tabGo(id, fn) {
   $(id).onok = function () {
     [].forEach.call($('tabbar').querySelectorAll('.tab'), function (t) { t.className = t.className.replace(/ act\b/g, ''); });
@@ -4800,7 +5089,7 @@ var savedY = 0; try { savedY = +sessionStorage[scrollKey()] || 0; } catch (e) {}
   show(home, '/');
   if (old) return openTitle(old[1], old[2]);
   if ((m = /^\/(movie|show)\/(?:[a-z0-9-]*-)?(tt\d+)$/.exec(path))) return openTitle(m[1] === 'show' ? 'series' : 'movie', m[2]);
-  var pages = { '/movies': [catalog('movie'), 'Movies'], '/shows': [catalog('series'), 'Shows'], '/catalogs': [catalogs, 'Catalogs'], '/dev': [devPage, 'Dev'],
+  var pages = { '/movies': [catalog('movie'), 'Movies'], '/shows': [catalog('series'), 'Shows'], '/catalogs': [catalogs, 'Catalogs'], '/dev': [devPage, 'Dev'], '/discover': [discoverPage, 'Discover'], '/history': [historyPage, 'Watch History'],
     '/my-list': [myListPage, 'My List'], '/m3u': [m3uHome, 'Live TV'], '/live-tv': [m3uHome, 'Live TV'], '/music': [musicPage, 'Music'], '/profiles': [profilesPage, 'Profiles'], '/account': [accountPage, 'Account'], '/settings': [settings, 'Settings'],
     '/top/movies': [best('movie'), 'Best Movies of All Time'], '/top/shows': [best('series'), 'Best Shows of All Time'], '/top/imdb-250': [best('imdb'), 'IMDb Top 250'] };
   if (pages[path]) return show(pages[path][0], path, pages[path][1]);
