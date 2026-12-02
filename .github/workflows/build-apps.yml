@@ -1,0 +1,63 @@
+# Builds the 3BodyFlix apps on GitHub's machines whenever the site or the app projects change:
+# Android (APK, site inside a WebView) and Windows (portable EXE, site inside Electron).
+# Both are published to the "apps" release, so the download links never change.
+name: Build apps
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['index.html', 'apps/**', '.github/workflows/build-apps.yml']
+concurrency: { group: build-apps, cancel-in-progress: true }
+permissions: { contents: write }
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Put the site inside the app
+        run: |
+          A=apps/android/app/src/main
+          mkdir -p $A/assets/site $A/res/mipmap-xxxhdpi
+          cp index.html logo.svg icon-192.png icon-512.png manifest.webmanifest $A/assets/site/
+          cp icon-192.png $A/res/mipmap-xxxhdpi/ic_launcher.png
+      - name: Build
+        env: { BUILD_NUMBER: '${{ github.run_number }}' }
+        run: gradle -p apps/android assembleRelease --no-daemon
+      - run: cp apps/android/app/build/outputs/apk/release/app-release.apk 3BodyFlix.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: 3BodyFlix.apk }
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Put the site inside the app
+        shell: bash
+        run: mkdir -p apps/desktop/site && cp index.html logo.svg icon-192.png icon-512.png manifest.webmanifest apps/desktop/site/
+      - name: Build
+        working-directory: apps/desktop
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --win portable --publish never
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: apps/desktop/dist/3BodyFlix.exe }
+
+  release:
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { merge-multiple: true }
+      - name: Publish to the "apps" release
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+        run: |
+          ls -la
+          gh release view apps >/dev/null 2>&1 || gh release create apps --title "3BodyFlix apps" --notes "Android (APK) and Windows (EXE). Rebuilt automatically when the site changes."
+          gh release upload apps 3BodyFlix.apk 3BodyFlix.exe --clobber
