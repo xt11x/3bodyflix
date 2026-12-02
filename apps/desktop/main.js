@@ -9,8 +9,14 @@ const SITE = path.join(__dirname, 'site');
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
 
 app.whenReady().then(() => {
-  protocol.handle('app', (req) => {
-    const rel = path.normalize(decodeURIComponent(new URL(req.url).pathname)).replace(/^[\\/]+/, '');
+  protocol.handle('app', async (req) => {
+    const u = new URL(req.url);
+    if (u.pathname.startsWith('/api/')) { // the account server only answers 3BodyFlix's websites, so the app asks it from here
+      const headers = { 'content-type': 'application/json' }, auth = req.headers.get('authorization');
+      if (auth) headers.authorization = auth;
+      return net.fetch('https://3bodyflix.netlify.app' + u.pathname, { method: req.method, headers, body: /^(GET|HEAD)$/.test(req.method) ? undefined : await req.text() });
+    }
+    const rel = path.normalize(decodeURIComponent(u.pathname)).replace(/^[\\/]+/, '');
     let file = path.join(SITE, rel);
     // app pages (/movies, /music, /show/...) are all the one page; nothing outside the site folder is served
     if (!file.startsWith(SITE + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(SITE, 'index.html');
