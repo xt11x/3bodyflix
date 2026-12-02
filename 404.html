@@ -1140,6 +1140,12 @@ html.desk .plist{zoom:1.2}
 .plist{padding-top:14px}
 html:not(.tv) .ptile.on .pav,html:not(.tv) .ptile:hover .pav{-webkit-transform:translateY(-6px) scale(1.04);transform:translateY(-6px) scale(1.04)}
 .avq{margin:0 0 14px}
+/* v58 */
+.spbox{margin:2px 0 10px}
+.spchip{background:rgba(30,215,96,.13) !important;border-color:rgba(30,215,96,.45) !important}
+.sphelp{max-width:820px;margin-top:10px}
+.spstep{margin:6px 0;color:#d6d6dc;font-size:.9em;word-break:break-word}
+.sphelp .chip{margin:8px 0}
 </style>
 </head>
 <body>
@@ -1171,11 +1177,11 @@ html:not(.tv) .ptile.on .pav,html:not(.tv) .ptile:hover .pav{-webkit-transform:t
 <div id="dbg">v16 · no JS yet</div>
 <script>
 // Diagnostics for the TV: shows script errors on screen (old engines may reject newer syntax)
-window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v57 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
-document.getElementById('dbg').textContent = 'v57';
+window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v58 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
+document.getElementById('dbg').textContent = 'v58';
 </script>
 <script>
-var APP_VERSION = 'v57';
+var APP_VERSION = 'v58';
 var IN_APP = /^3bodyflix$|\.3bodyflix\.local$/.test(location.hostname) || /3BodyFlixApp/.test(navigator.userAgent);
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_APP) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 (function () {
@@ -3824,7 +3830,13 @@ var ITUNES = 'https://itunes.apple.com/';
 // Apple's server is blocked or very slow on some networks (and refuses some phones): after one slow answer the rest
 // of the visit uses Deezer's public catalog, translated to Apple's shape so every music page works the same
 var amSlow = false; try { amSlow = sessionStorage.amSlow === '1'; } catch (e) {}
-function amGet(q, cb) {
+function amGet(q, cb) { // Spotify (when connected) first for searches, then Apple, then Deezer
+  var id = /[?&]id=([^&]+)/.exec(q);
+  if (id && /^sp/.test(id[1])) return spGet(q, cb);
+  if (spOn() && /^search/.test(q)) return spGet(q, function (r) { if (r && r.results && r.results.length) return cb(r); appleOrDeezer(q, cb); });
+  appleOrDeezer(q, cb);
+}
+function appleOrDeezer(q, cb) {
   var id = /[?&]id=([^&]+)/.exec(q);
   if (amSlow || (id && /^dz/.test(id[1]))) return dzGet(q, cb);
   rawGet(ITUNES + q, function (r) {
@@ -3832,6 +3844,128 @@ function amGet(q, cb) {
     amSlow = true; try { sessionStorage.amSlow = '1'; } catch (e) {}
     dzGet(q, cb);
   }, 6000);
+}
+var SP_API = 'https://api.spotify.com/v1', SP_REDIRECT = 'https://xt11x.github.io/3bodyflix/';
+var SP_SCOPES = 'playlist-read-private user-top-read user-read-recently-played user-library-read';
+function spTok() { try { return JSON.parse(localStorage.spTok || 'null'); } catch (e) { return null; } }
+function spSet(t) { if (t) localStorage.spTok = JSON.stringify(t); else localStorage.removeItem('spTok'); }
+function spOn() { return !!(spTok() && localStorage.spId); }
+function b64url(a) { var s = ''; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function spConnect(id) { // Spotify's sign-in page, then back to the site with a one-time code (PKCE: no secret in the site)
+  id = String(id || '').trim();
+  if (!/^[0-9a-f]{32}$/i.test(id)) return alert('The Client ID is 32 letters and numbers. Copy it from your app on developer.spotify.com.');
+  if (!window.crypto || !crypto.subtle) return alert('This browser cannot sign in to Spotify.');
+  localStorage.spId = id;
+  var ver = b64url(crypto.getRandomValues(new Uint8Array(48))), st = b64url(crypto.getRandomValues(new Uint8Array(12)));
+  crypto.subtle.digest('SHA-256', new TextEncoder().encode(ver)).then(function (dig) {
+    localStorage.spPkce = JSON.stringify({ v: ver, s: st });
+    location.href = 'https://accounts.spotify.com/authorize?' + [['response_type', 'code'], ['client_id', id], ['scope', SP_SCOPES], ['redirect_uri', SP_REDIRECT], ['code_challenge_method', 'S256'], ['code_challenge', b64url(new Uint8Array(dig))], ['state', st]]
+      .map(function (x) { return x[0] + '=' + encodeURIComponent(x[1]); }).join('&');
+  });
+}
+var spWait = null;
+function spToken(form, cb) { // the code or the refresh token -> an access token (one request at a time)
+  if (spWait) return spWait.push(cb);
+  spWait = [cb];
+  var x = new XMLHttpRequest(); x.open('POST', 'https://accounts.spotify.com/api/token'); x.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded'); x.timeout = 15000;
+  function fin(tok) { var w = spWait; spWait = null; w.forEach(function (f) { f(tok); }); }
+  x.onload = function () {
+    var r = null; try { r = JSON.parse(x.responseText); } catch (e) {}
+    if (!r || !r.access_token) { if (x.status === 400 || x.status === 401) spSet(null); return fin(null); } // revoked or expired sign-in
+    var old = spTok() || {};
+    spSet({ access: r.access_token, refresh: r.refresh_token || old.refresh, exp: new Date().getTime() + (r.expires_in || 3600) * 1000 }); fin(r.access_token);
+  };
+  x.onerror = x.ontimeout = function () { fin(null); };
+  x.send(Object.keys(form).map(function (k) { return k + '=' + encodeURIComponent(form[k]); }).join('&'));
+}
+function spApi(path, cb) {
+  var t = spTok();
+  if (!t || !localStorage.spId) return cb(null);
+  if (t.exp > new Date().getTime() + 60000) return go(t.access);
+  spToken({ grant_type: 'refresh_token', refresh_token: t.refresh, client_id: localStorage.spId }, function (a) { if (!a) return cb(null); go(a); });
+  function go(tok) {
+    var x = new XMLHttpRequest(); x.open('GET', SP_API + path); x.setRequestHeader('Authorization', 'Bearer ' + tok); x.timeout = 12000;
+    x.onload = function () { var r = null; try { r = JSON.parse(x.responseText); } catch (e) {} cb(x.status < 300 ? r : null); };
+    x.onerror = x.ontimeout = function () { cb(null); };
+    x.send();
+  }
+}
+function spTrack(t, al) {
+  al = t.album || al || {}; var ar = (t.artists || [])[0] || {};
+  return { wrapperType: 'track', kind: 'song', trackId: 'spt' + t.id, trackName: t.name, artistName: ar.name || '', artistId: ar.id ? 'spa' + ar.id : '',
+    collectionName: al.name || '', collectionId: al.id ? 'spl' + al.id : '', artworkUrl100: ((al.images || [])[0] || {}).url || '',
+    trackTimeMillis: t.duration_ms || 0, previewUrl: t.preview_url || '', releaseDate: al.release_date || '' };
+}
+function spArtist(a) { return { wrapperType: 'artist', artistId: 'spa' + a.id, artistName: a.name, artworkUrl100: ((a.images || [])[0] || {}).url || '' }; }
+function spAlbum(a) { return { wrapperType: 'collection', collectionId: 'spl' + a.id, collectionName: a.name, artistName: ((a.artists || [])[0] || {}).name || '', artworkUrl100: ((a.images || [])[0] || {}).url || '', releaseDate: a.release_date || '' }; }
+function spGet(q, cb) { // Spotify's catalog in Apple's shape. Spotify caps searches at 10 results and closed "top tracks" in 2026.
+  var p = {}; q.replace(/^[^?]*\?/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
+  var id = String(p.id || ''), n = id.slice(3);
+  function done(list) { cb(list ? { results: list, _src: 'Spotify' } : null); }
+  function tracks(r) { done(r && r.tracks ? (r.tracks.items || []).filter(Boolean).map(function (t) { return spTrack(t); }) : null); }
+  if (/^search/.test(q)) {
+    if (p.entity === 'musicArtist') return spApi('/search?type=artist&limit=5&q=' + encodeURIComponent(p.term || ''), function (r) { done(r && r.artists ? (r.artists.items || []).filter(Boolean).map(spArtist) : null); });
+    return spApi('/search?type=track&limit=10&q=' + encodeURIComponent(p.term || ''), tracks);
+  }
+  if (/^spl/.test(id)) return spApi('/albums/' + n, function (r) { done(r ? ((r.tracks && r.tracks.items) || []).map(function (t) { return spTrack(t, r); }) : null); });
+  if (/^spa/.test(id) && p.entity === 'album') return spApi('/artists/' + n + '/albums?include_groups=album,single&limit=30', function (r) { done(r ? (r.items || []).filter(Boolean).map(spAlbum) : null); });
+  if (/^spa/.test(id)) return spApi('/artists/' + n, function (a) { // the artist's songs come from a search by name
+    if (!a || !a.name) return done(null);
+    spApi('/search?type=track&limit=10&q=' + encodeURIComponent('artist:"' + a.name + '"'), tracks);
+  });
+  cb(null);
+}
+function spBox(into) { // Music page: connect / disconnect Spotify
+  var box = el('div', 'spbox');
+  into.appendChild(box);
+  if (spOn()) { var c = el('span', 'chip f spchip', 'Spotify connected  ✕'); c.onok = function () { if (!confirm('Disconnect Spotify on this device?')) return; spSet(null); musicPage(); }; box.appendChild(c); return; }
+  var open = el('span', 'chip f spchip', '+ Connect Spotify'), form = el('div', 'sphelp'); form.style.display = 'none';
+  open.onok = function () { form.style.display = form.style.display === 'none' ? '' : 'none'; };
+  form.appendChild(el('p', 'muted', 'Browse Spotify here: search, your playlists, top songs and liked songs (songs play from your music addons). Spotify asks for your own developer app: the account that makes it needs Spotify Premium, and up to 5 people can sign in to one app.'));
+  ['Open developer.spotify.com/dashboard and press Create app.', 'Redirect URI: ' + SP_REDIRECT + '   ·   API: Web API.', 'In User Management, add the Spotify email of each person who will use it (up to 5).', 'Copy the app\'s Client ID below and press Connect.']
+    .forEach(function (t, i) { form.appendChild(el('div', 'spstep', (i + 1) + '. ' + t)); });
+  var cp = el('span', 'chip f', 'Copy redirect URI');
+  cp.onok = function () { try { navigator.clipboard.writeText(SP_REDIRECT).then(function () { toast('Copied'); }, function () { prompt('Redirect URI', SP_REDIRECT); }); } catch (e) { prompt('Redirect URI', SP_REDIRECT); } };
+  var inp = el('input', 'fin f'), go = el('div', 'wbtn f', 'Connect Spotify');
+  inp.placeholder = 'Client ID'; inp.value = localStorage.spId || ''; inp.setAttribute('autocapitalize', 'none'); inp.setAttribute('autocomplete', 'off'); inp.spellcheck = false;
+  go.onok = function () { spConnect(inp.value); };
+  form.appendChild(cp); form.appendChild(inp); form.appendChild(go);
+  box.appendChild(open); box.appendChild(form);
+}
+function spRows(into) { // Music home, signed in to Spotify: your playlists, top songs, recently played, liked songs
+  var box = el('div'); into.appendChild(box);
+  var pl = el('div'); box.appendChild(pl);
+  spApi('/me/playlists?limit=30', function (r) {
+    var l = ((r && r.items) || []).filter(function (x) { return x && x.id; });
+    if (!l.length) return;
+    var row = el('div', 'row'), strip = el('div', 'strip'); row.appendChild(el('h2', '', 'Your Spotify playlists')); row.appendChild(strip); pl.appendChild(row);
+    l.forEach(function (x) {
+      var c = el('div', 'st f'); c.appendChild(stArt({ name: x.name, favicon: ((x.images || [])[0] || {}).url || '' }));
+      c.appendChild(el('b', '', x.name)); c.appendChild(el('small', '', (x.owner && x.owner.display_name) || 'Playlist'));
+      c.onok = function () { spPlaylist(x); }; strip.appendChild(c);
+    });
+  });
+  function songRow(title, path, pick) {
+    var wrap = el('div'); box.appendChild(wrap);
+    spApi(path, function (r) {
+      var seen = {}, l = ((r && r.items) || []).map(pick).filter(function (t) { if (!t || !t.id || !t.name || seen[t.id]) return false; seen[t.id] = 1; return true; }).map(function (t) { return amSong(spTrack(t)); });
+      if (!l.length) return;
+      wrap.appendChild(el('h2', 'mh', title)); var rr = el('div', 'mrecent'); wrap.appendChild(rr); mRows(rr, l.slice(0, 12));
+    });
+  }
+  songRow('Your top songs on Spotify', '/me/top/tracks?limit=20&time_range=short_term', function (t) { return t; });
+  songRow('Recently played on Spotify', '/me/player/recently-played?limit=30', function (it) { return it && it.track; });
+  songRow('Liked on Spotify', '/me/tracks?limit=30', function (it) { return it && (it.track || it.item); });
+}
+function spPlaylist(x) {
+  show(function () {
+    clear(x.name); var box = el('div'); main.appendChild(box); msg('Loading…');
+    spApi('/playlists/' + x.id + '/items?limit=50', function (r) {
+      if (main.lastChild && main.lastChild.className === 'muted') main.removeChild(main.lastChild);
+      var l = ((r && r.items) || []).map(function (it) { return it && (it.item || it.track); }).filter(function (t) { return t && t.id && t.type !== 'episode'; }).map(function (t) { return amSong(spTrack(t)); });
+      if (!mRows(box, l)) msg('Spotify does not share this playlist with apps (its own editorial playlists are closed to new apps).');
+    });
+  }, '/music/spotify', x.name);
 }
 function jsonp(url, cb, ms) { // Deezer's API does not let websites read it directly, but answers as a script
   var name = 'jp' + new Date().getTime() + Math.floor(Math.random() * 1e6), s = document.createElement('script'), done = false;
@@ -3874,7 +4008,11 @@ function amPlay(s, list) {
   renderBar('Finding it in your addons…');
   function preview() { // no addon has it: the catalog's official 30 s preview
     if (nowSt !== s) return;
-    if (!/^https:\/\//.test(x.previewUrl || '')) { renderBar('Not available — add a music addon'); return; }
+    if (!/^https:\/\//.test(x.previewUrl || '')) {
+      if (x._dz) { renderBar('Not available — add a music addon'); return; }
+      x._dz = 1; // the catalog has no preview (Spotify): Deezer's for the same song
+      return dzGet('search?term=' + encodeURIComponent(x.artistName + ' ' + x.trackName) + '&limit=1', function (r) { var d = r && r.results && r.results[0]; if (d && d.previewUrl) x.previewUrl = d.previewUrl; preview(); });
+    }
     s.url_resolved = x.previewUrl; s.country = x.artistName + ' · 30 s preview'; playStation(s, list);
   }
   if (!left) return preview();
@@ -3895,7 +4033,7 @@ function amSearch(into, text, fallback, onSongs) { // one request (Apple limits 
   var wait = el('p', 'muted', 'Searching…'); sec.appendChild(wait);
   amGet('search?media=music&entity=song&limit=30&term=' + encodeURIComponent(text), function (r) {
     if (wait.parentNode) wait.parentNode.removeChild(wait);
-    if (amSlow) sec.firstChild.textContent = 'Music catalog (Deezer)';
+    sec.firstChild.textContent = r && r._src ? r._src : amSlow ? 'Music catalog (Deezer)' : 'Apple Music';
     if (!r) { if (sec.parentNode) sec.parentNode.removeChild(sec); if (fallback) fallback(); return; }
     var songs = (r.results || []).filter(function (x) { return x.trackId && x.trackName; });
     if (!mRows(sec, songs.map(amSong))) return sec.appendChild(el('p', 'muted', 'No songs found.'));
@@ -3951,6 +4089,14 @@ function musicLink(t, res) {
   }
   if ((m = /open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|artist|album)\/(\w+)/i.exec(u))) {
     note('Opening the Spotify link…');
+    var sk = m[1], sid = m[2];
+    if (spOn()) return spApi('/' + sk + 's/' + sid, function (r) {
+      if (!r || !r.id) return note('Spotify did not answer for this link.');
+      res.innerHTML = '';
+      if (sk === 'track') return play(spTrack(r));
+      if (sk === 'artist') return amArtist(spArtist(r));
+      amAlbum(spAlbum(r));
+    }), true;
     rawGet('https://open.spotify.com/oembed?url=' + encodeURIComponent('https://open.spotify.com/' + m[1] + '/' + m[2]), function (r) {
       var name = r && r.title;
       if (!name) return note('Spotify did not answer for this link.');
@@ -4112,6 +4258,7 @@ function musicHome(into) {
   mQuick(qs, 'history', 'History', hist.length + ' plays', function () { songsPage('History', 'musicHistory', '/music/history'); });
   mQuick(qs, 'user', 'Your artists', artists.length + ' artists', function () { var y = document.querySelector('.your-artists'); if (y) y.scrollIntoView({ behavior: 'smooth' }); });
   mQuick(qs, 'grid', 'Browse', 'Moods and genres', function () { var m = document.querySelector('.moods'); if (m) m.scrollIntoView({ behavior: 'smooth' }); });
+  if (spOn()) spRows(into);
   if (hist.length) { into.appendChild(el('h2', 'mh', 'Recently played')); var rp = el('div', 'mrecent'); into.appendChild(rp); mRows(rp, hist.slice(0, 6)); }
   into.appendChild(el('h2', 'mh', 'Moods')); var md = el('div', 'moods'); into.appendChild(md);
   MOODS.forEach(function (m) { var c = el('span', 'chip f', m); c.onok = function () { moodPage(m); }; md.appendChild(c); });
@@ -4229,7 +4376,7 @@ function musicPage() {
   clear('Music');
   var hasAd = mAddons().length;
   main.appendChild(el('p', 'muted', hasAd ? 'Search the Apple Music catalog: songs play from your music addons.' : 'Search the Apple Music catalog (30-second previews), or add a music addon (Eclipse addons work) for full songs.'));
-  mAddonsBox(main);
+  mAddonsBox(main); spBox(main);
   var catBox = el('div');
   var inp = el('input', 'srch f'), res = el('div'), timer = null;
   inp.placeholder = 'Search songs, artists, albums… or paste a Spotify, Apple Music, Deezer or YouTube link'; inp.setAttribute('autocomplete', 'off'); inp.style.marginTop = '8px';
@@ -4538,6 +4685,16 @@ window.addEventListener('scroll', saveScrollSoon); main.addEventListener('scroll
 var savedY = 0; try { savedY = +sessionStorage[scrollKey()] || 0; } catch (e) {}
 (function () {
   var path = location.pathname.slice(BASE.length).replace(/\/+$/, '') || '/', qs = location.search, m;
+  var spc = /[?&]code=([^&]+)/.exec(qs), sps = /[?&]state=([^&]+)/.exec(qs);
+  if (sps && (spc || /[?&]error=/.test(qs))) { // back from Spotify's sign-in page
+    var pk = null; try { pk = JSON.parse(localStorage.spPkce || 'null'); } catch (e) {}
+    localStorage.removeItem('spPkce'); qs = ''; path = '/music'; history.replaceState(null, '', BASE + '/music');
+    if (pk && spc && pk.s === decodeURIComponent(sps[1])) spToken({ grant_type: 'authorization_code', code: decodeURIComponent(spc[1]), redirect_uri: SP_REDIRECT, client_id: localStorage.spId || '', code_verifier: pk.v }, function (t) {
+      toast(t ? 'Spotify connected' : 'Spotify sign-in did not finish. Check the Client ID, the redirect URI and User Management.');
+      if (t && stack[stack.length - 1] === musicPage) musicPage();
+    });
+    else setTimeout(function () { toast('Spotify sign-in was cancelled'); }, 500);
+  }
   var pair = /[?&]conv=([a-z0-9]{8})(?:&|$)/.exec(qs);
   if (pair) {
     CONV_CODE = pair[1]; try { localStorage.convCode = pair[1]; localStorage.removeItem('autoExt'); } catch (e) {}
