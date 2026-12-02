@@ -43,7 +43,7 @@ public class MainActivity extends Activity {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
-                if (!ours(u)) return null;
+                if (!ours(u)) return "GET".equals(r.getMethod()) && MEDIA.matcher(String.valueOf(u.getPath())).find() ? media(r) : null;
                 String p = u.getPath().substring(ROOT.length());
                 if (p.isEmpty() || p.equals("/") || p.contains("..")) p = "/index.html";
                 try {
@@ -85,6 +85,25 @@ public class MainActivity extends Activity {
         root.addView(web);
         setContentView(root);
         if (saved != null) web.restoreState(saved); else web.loadUrl("https://" + HOST + ROOT + "/");
+    }
+
+    // Live TV: playlists and video segments are fetched by the app itself (the way VLC does), so channel servers
+    // that do not allow websites still play. Anything that goes wrong falls back to the WebView's own request.
+    static final java.util.regex.Pattern MEDIA = java.util.regex.Pattern.compile("\\.(m3u8?|ts|m4s|aac)$", java.util.regex.Pattern.CASE_INSENSITIVE);
+    static WebResourceResponse media(WebResourceRequest r) {
+        try {
+            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(r.getUrl().toString()).openConnection();
+            c.setConnectTimeout(15000); c.setReadTimeout(30000);
+            for (java.util.Map.Entry<String, String> e : r.getRequestHeaders().entrySet())
+                if (!"Origin".equalsIgnoreCase(e.getKey())) c.setRequestProperty(e.getKey(), e.getValue());
+            int code = c.getResponseCode();
+            java.io.InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
+            java.util.Map<String, String> h = new java.util.HashMap<>();
+            h.put("Access-Control-Allow-Origin", "*");
+            String type = c.getContentType() == null ? "application/octet-stream" : c.getContentType().split(";")[0].trim();
+            String why = c.getResponseMessage() == null || c.getResponseMessage().isEmpty() ? "OK" : c.getResponseMessage();
+            return new WebResourceResponse(type, null, code, why, h, in != null ? in : new java.io.ByteArrayInputStream(new byte[0]));
+        } catch (Exception e) { return null; } // e.g. a redirect to another protocol: the WebView handles it
     }
 
     static boolean ours(Uri u) {
