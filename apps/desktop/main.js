@@ -38,10 +38,15 @@ app.whenReady().then(() => {
     icon: path.join(SITE, 'icon-512.png'), autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true, allowRunningInsecureContent: true }, // http:// TV channels
   });
-  const outside = (url) => !url.startsWith('app://');
+  // Spotify's sign-in page opens inside the app; its return address (the website) is brought back into the app
+  const SITE_URL = 'https://xt11x.github.io/3bodyflix/';
+  const spotify = (url) => /^https:\/\/([a-z0-9-]+\.)*spotify\.com\//i.test(url);
+  const outside = (url) => !url.startsWith('app://') && !spotify(url);
+  const home = (e, url) => { if (!url.startsWith(SITE_URL)) return false; e.preventDefault(); win.loadURL('app://3bodyflix/' + url.slice(SITE_URL.length)); return true; };
   // VLC / player links and outside pages open in Windows, not inside the app
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
-  win.webContents.on('will-navigate', (e, url) => { if (outside(url)) { e.preventDefault(); shell.openExternal(url); } });
+  win.webContents.on('will-redirect', (e, url) => { home(e, url); });
+  win.webContents.on('will-navigate', (e, url) => { if (home(e, url)) return; if (outside(url)) { e.preventDefault(); shell.openExternal(url); } });
   win.loadURL('app://3bodyflix/');
 });
 app.on('window-all-closed', () => app.quit());
