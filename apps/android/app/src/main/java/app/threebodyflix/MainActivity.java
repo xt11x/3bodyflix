@@ -59,7 +59,7 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
                 String host = u.getHost() == null ? "" : u.getHost();
-                if (ours(u) || host.equals("spotify.com") || host.endsWith(".spotify.com")) return false; // Spotify sign-in stays in the app
+                if (ours(u) || host.equals("spotify.com") || host.endsWith(".spotify.com") || host.equals("tidal.com") || host.endsWith(".tidal.com")) return false; // Spotify / Tidal sign-in stays in the app
                 try { // VLC / MX Player links and outside pages open in other apps
                     Intent i = "intent".equals(u.getScheme()) ? Intent.parseUri(u.toString(), Intent.URI_INTENT_SCHEME) : new Intent(Intent.ACTION_VIEW, u);
                     startActivity(i);
