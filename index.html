@@ -1357,11 +1357,11 @@ html.desk.inmusic.mbon #main{padding-top:104px !important}
 <div id="dbg">v16 · no JS yet</div>
 <script>
 // Diagnostics for the TV: shows script errors on screen (old engines may reject newer syntax)
-window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v66 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
-document.getElementById('dbg').textContent = 'v66';
+window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v67 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
+document.getElementById('dbg').textContent = 'v67';
 </script>
 <script>
-var APP_VERSION = 'v66';
+var APP_VERSION = 'v67';
 var IN_APP = /^3bodyflix$|\.3bodyflix\.local$/.test(location.hostname) || /3BodyFlixApp/.test(navigator.userAgent);
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_APP) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 (function () {
@@ -3113,11 +3113,47 @@ function editProfile(id) {
 
 function isDev() { return !!(AUTH.user && AUTH.user.username === '3body'); }
 var devG = null, devNote = null;
-function devSave() {
-  devNote.style.color = ''; devNote.textContent = 'Saving…';
-  api('PUT', 'global', devG, function (st, r) {
-    if (st === 200) { GLOBAL = JSON.parse(JSON.stringify(devG)); try { localStorage.globalAddons = JSON.stringify(devG); } catch (e) {} devNote.style.color = '#5ad17a'; devNote.textContent = 'Saved: every user has these addons now.'; return; }
-    devNote.textContent = st === 404 ? 'The account server is not updated yet (Netlify deploys again when its monthly credits reset). The list stays here; press Save again then.' : (r && r.error) || 'Could not save. Check the connection.';
+var GH_FILE = 'https://api.github.com/repos/xt11x/3bodyflix/contents/global.json';
+var GLOBAL_URLS = ['https://xt11x.github.io/3bodyflix/global.json', 'https://cdn.jsdelivr.net/gh/xt11x/3bodyflix@main/global.json'];
+function loadGlobal(i) { // the addons and avatars for everyone: a file in the site's own repository (GitHub Pages, then the jsDelivr mirror)
+  i = i || 0; if (i >= GLOBAL_URLS.length) return;
+  rawGet(GLOBAL_URLS[i] + '?t=' + Math.floor(new Date().getTime() / 60000), function (g) {
+    if (g && typeof g === 'object' && !g.error && (g.addons || g.musicAddons || g.tvAddons || g.avatars)) { GLOBAL = g; try { localStorage.globalAddons = JSON.stringify(g); } catch (e) {} }
+    else loadGlobal(i + 1);
+  }, 8000);
+}
+function devTokBox() { // once per device: a GitHub key that may write that one file's repository
+  if (document.getElementById('devtok') || !devNote || !devNote.parentNode) return;
+  var box = el('div'); box.id = 'devtok';
+  box.appendChild(el('p', 'muted', 'GitHub › Settings › Developer settings › Fine-grained tokens › Generate new token: Repository access "Only select repositories" › 3bodyflix, Permissions › Contents: Read and write. It stays in this browser only.'));
+  var inp = el('input', 'fin f'), go = el('div', 'wbtn f', 'Save with this key'); inp.type = 'password'; inp.placeholder = 'github_pat_…'; inp.setAttribute('autocomplete', 'off');
+  go.onok = function () { var v = inp.value.trim(); if (!v) return; localStorage.ghTok = v; if (box.parentNode) box.parentNode.removeChild(box); devSave(); };
+  box.appendChild(inp); box.appendChild(go);
+  devNote.parentNode.insertBefore(box, devNote.nextSibling);
+}
+function devSave() { // writes global.json in the repository; every user reads it about a minute later
+  var tok = localStorage.ghTok;
+  devNote.style.color = '';
+  if (!tok) { devNote.textContent = 'To save for everyone, paste a GitHub key once on this device.'; return devTokBox(); }
+  devNote.textContent = 'Saving…';
+  var body = JSON.stringify(devG);
+  function gh(method, data, cb) {
+    var x = new XMLHttpRequest(); x.open(method, GH_FILE); x.timeout = 20000;
+    x.setRequestHeader('Authorization', 'Bearer ' + tok); x.setRequestHeader('Accept', 'application/vnd.github+json');
+    x.onload = function () { var r = null; try { r = JSON.parse(x.responseText); } catch (e) {} cb(x.status, r); };
+    x.onerror = x.ontimeout = function () { cb(0, null); };
+    x.send(data ? JSON.stringify(data) : null);
+  }
+  function fail(t, badKey) { devNote.style.color = ''; devNote.textContent = t; if (badKey) { localStorage.removeItem('ghTok'); devTokBox(); } }
+  gh('GET', null, function (st, cur) {
+    if (st === 401 || st === 403) return fail('GitHub did not accept the key. It needs Contents: Read and write on xt11x/3bodyflix.', true);
+    if (!st) return fail('Could not reach GitHub. Check the connection.');
+    var data = { message: 'Dev: addons and avatars for everyone', content: btoa(unescape(encodeURIComponent(body))) };
+    if (cur && cur.sha) data.sha = cur.sha;
+    gh('PUT', data, function (s2) {
+      if (s2 === 200 || s2 === 201) { GLOBAL = JSON.parse(body); try { localStorage.globalAddons = body; } catch (e) {} devNote.style.color = '#5ad17a'; devNote.textContent = 'Saved: every user gets these within about a minute.'; return; }
+      fail(s2 === 401 || s2 === 403 || s2 === 404 ? 'GitHub did not accept the key. It needs Contents: Read and write on xt11x/3bodyflix.' : 'Could not save. Check the connection and try again.', s2 === 401 || s2 === 403 || s2 === 404);
+    });
   });
 }
 function devPage() { // only for the 3body account: addons every user gets, next to their own
@@ -5518,7 +5554,7 @@ var savedY = 0; try { savedY = +sessionStorage[scrollKey()] || 0; } catch (e) {}
   }
   if (/^\/watch\//.test(path)) { var wf = ''; try { wf = sessionStorage.watchFrom || ''; } catch (e) {} path = (wf.split('?')[0] || '/'); qs = wf.indexOf('?') >= 0 ? wf.slice(wf.indexOf('?')) : ''; savedY = 0; if (path !== '/') history.replaceState(null, '', BASE + path + qs); }
   var old = /^#\/(movie|series)\/(tt\d+)$/.exec(location.hash);
-  api('GET', 'global', null, function (st, g) { if (st === 200 && g && typeof g === 'object' && !g.error) { GLOBAL = g; try { localStorage.globalAddons = JSON.stringify(g); } catch (e) {} } });
+  loadGlobal(); // addons and avatars for everyone (global.json in the repository)
   if (AUTH.token) api('GET', 'me', null, function (st, me) { // pull the latest copy from the account
     if (st === 200 && me.user) { AUTH.user = me.user; localStorage.authUser = JSON.stringify(me.user); }
     var before = settingsNow();
