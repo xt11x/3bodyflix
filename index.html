@@ -1357,11 +1357,11 @@ html.desk.inmusic.mbon #main{padding-top:104px !important}
 <div id="dbg">v16 · no JS yet</div>
 <script>
 // Diagnostics for the TV: shows script errors on screen (old engines may reject newer syntax)
-window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v65 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
-document.getElementById('dbg').textContent = 'v65';
+window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v66 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
+document.getElementById('dbg').textContent = 'v66';
 </script>
 <script>
-var APP_VERSION = 'v65';
+var APP_VERSION = 'v66';
 var IN_APP = /^3bodyflix$|\.3bodyflix\.local$/.test(location.hostname) || /3BodyFlixApp/.test(navigator.userAgent);
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_APP) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 (function () {
@@ -4440,7 +4440,7 @@ function spGet(q, cb) { // Spotify's catalog in Apple's shape. Spotify caps sear
 }
 // ---------- Tidal catalog (TIDAL Developer Platform, the listener's own app: client credentials kept on this device) ----------
 var TD_CLIENT = 'dMjaRiLFIuLD7P65'; // the site's own TIDAL app: a public Client ID (sign-in uses PKCE, no secret anywhere)
-var TD_SCOPES = 'user.read collection.read playlists.read search.read';
+var TD_SCOPES = 'user.read search.read'; // only what the site uses; each must be ticked in the Tidal app's settings
 function tdCid() { return TD_CLIENT || localStorage.tdCid || ''; }
 function tdTokObj() { try { return JSON.parse(localStorage.tdTok || 'null'); } catch (e) { return null; } }
 function tdOn() { var t = tdTokObj(); return !!((t && t.refresh) || (localStorage.tdId && localStorage.tdSecret)); }
