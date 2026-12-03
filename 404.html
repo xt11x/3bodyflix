@@ -1357,11 +1357,11 @@ html.desk.inmusic.mbon #main{padding-top:104px !important}
 <div id="dbg">v16 · no JS yet</div>
 <script>
 // Diagnostics for the TV: shows script errors on screen (old engines may reject newer syntax)
-window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v63 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
-document.getElementById('dbg').textContent = 'v63';
+window.onerror = function (m, s, l) { if (s && s.split('?')[0].split('#')[0] !== location.href.split('?')[0].split('#')[0]) return; try { if (!/debug/.test(location.search) && !localStorage.debug) return; } catch (e) { return; } var d = document.getElementById('dbg'); d.textContent = 'v64 ERROR: ' + m + ' @' + l; d.style.display = 'block'; }; // only shown when something breaks
+document.getElementById('dbg').textContent = 'v64';
 </script>
 <script>
-var APP_VERSION = 'v63';
+var APP_VERSION = 'v64';
 var IN_APP = /^3bodyflix$|\.3bodyflix\.local$/.test(location.hostname) || /3BodyFlixApp/.test(navigator.userAgent);
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_APP) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 (function () {
@@ -4439,24 +4439,44 @@ function spGet(q, cb) { // Spotify's catalog in Apple's shape. Spotify caps sear
   cb(null);
 }
 // ---------- Tidal catalog (TIDAL Developer Platform, the listener's own app: client credentials kept on this device) ----------
-function tdOn() { return !!(localStorage.tdId && localStorage.tdSecret); }
+var TD_CLIENT = ''; // the site's own TIDAL app: a public Client ID (sign-in uses PKCE, no secret anywhere)
+var TD_SCOPES = 'user.read collection.read playlists.read search.read';
+function tdCid() { return TD_CLIENT || localStorage.tdCid || ''; }
+function tdTokObj() { try { return JSON.parse(localStorage.tdTok || 'null'); } catch (e) { return null; } }
+function tdOn() { var t = tdTokObj(); return !!((t && t.refresh) || (localStorage.tdId && localStorage.tdSecret)); }
+function tdLogin() { // Tidal's own sign-in page, then straight back to the site
+  var id = tdCid(); if (!id) return;
+  if (!window.crypto || !crypto.subtle) return alert('This browser cannot sign in to Tidal.');
+  var ver = b64url(crypto.getRandomValues(new Uint8Array(48))), st = 't' + b64url(crypto.getRandomValues(new Uint8Array(12)));
+  crypto.subtle.digest('SHA-256', new TextEncoder().encode(ver)).then(function (dig) {
+    localStorage.tdPkce = JSON.stringify({ v: ver, s: st });
+    location.href = 'https://login.tidal.com/authorize?' + [['response_type', 'code'], ['client_id', id], ['redirect_uri', SP_REDIRECT], ['scope', TD_SCOPES], ['code_challenge_method', 'S256'], ['code_challenge', b64url(new Uint8Array(dig))], ['state', st]]
+      .map(function (x) { return x[0] + '=' + encodeURIComponent(x[1]); }).join('&');
+  });
+}
 var tdWait = null;
-function tdToken(cb) {
-  var t = null; try { t = JSON.parse(localStorage.tdTok || 'null'); } catch (e) {}
-  if (t && t.exp > new Date().getTime() + 60000) return cb(t.access);
+function tdPost(body, basic, cb) { // Tidal's token server: one request at a time
   if (tdWait) return tdWait.push(cb);
   tdWait = [cb];
   function fin(a) { var w = tdWait; tdWait = null; w.forEach(function (f) { f(a); }); }
   var x = new XMLHttpRequest(); x.open('POST', 'https://auth.tidal.com/v1/oauth2/token'); x.timeout = 15000;
   x.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
-  x.setRequestHeader('Authorization', 'Basic ' + btoa(localStorage.tdId + ':' + localStorage.tdSecret));
+  if (basic) x.setRequestHeader('Authorization', 'Basic ' + basic);
   x.onload = function () {
-    var r = null; try { r = JSON.parse(x.responseText); } catch (e) {}
-    if (!r || !r.access_token) return fin(null);
-    localStorage.tdTok = JSON.stringify({ access: r.access_token, exp: new Date().getTime() + (r.expires_in || 3600) * 1000 }); fin(r.access_token);
+    var r = null, old = tdTokObj(); try { r = JSON.parse(x.responseText); } catch (e) {}
+    if (!r || !r.access_token) { if ((x.status === 400 || x.status === 401) && old && old.refresh) localStorage.removeItem('tdTok'); return fin(null); } // sign-in revoked
+    localStorage.tdTok = JSON.stringify({ access: r.access_token, refresh: r.refresh_token || (old && old.refresh) || '', exp: new Date().getTime() + (r.expires_in || 3600) * 1000 }); fin(r.access_token);
   };
   x.onerror = x.ontimeout = function () { fin(null); };
-  x.send('grant_type=client_credentials');
+  x.send(body);
+}
+function tdExchange(code, ver, cb) { tdPost('grant_type=authorization_code&client_id=' + encodeURIComponent(tdCid()) + '&code=' + encodeURIComponent(code) + '&redirect_uri=' + encodeURIComponent(SP_REDIRECT) + '&code_verifier=' + encodeURIComponent(ver), '', cb); }
+function tdToken(cb) {
+  var t = tdTokObj();
+  if (t && t.exp > new Date().getTime() + 60000) return cb(t.access);
+  if (t && t.refresh) return tdPost('grant_type=refresh_token&client_id=' + encodeURIComponent(tdCid()) + '&refresh_token=' + encodeURIComponent(t.refresh), '', cb);
+  if (localStorage.tdId && localStorage.tdSecret) return tdPost('grant_type=client_credentials', btoa(localStorage.tdId + ':' + localStorage.tdSecret), cb); // older keys setup
+  cb(null);
 }
 function tdApi(path, cb) {
   tdToken(function (tok) {
@@ -4484,29 +4504,23 @@ function tdGet(q, cb) { // Tidal's search; every song's ISRC then brings its cov
     });
   });
 }
-function tdBox(into) { // Music page: connect / disconnect Tidal
+function tdBox(into) { // Music page: one-click Sign in with Tidal
   var box = el('div', 'spbox'); into.appendChild(box);
   if (tdOn()) { var c = el('span', 'chip f tdchip', 'Tidal connected  ✕'); c.onok = function () { if (!confirm('Disconnect Tidal on this device?')) return; ['tdId', 'tdSecret', 'tdTok'].forEach(function (k) { localStorage.removeItem(k); }); musicPage(); }; box.appendChild(c); return; }
-  var open = el('span', 'chip f tdchip', '+ Connect Tidal'), form = el('div', 'sphelp'); form.style.display = 'none';
-  open.onok = function () { form.style.display = form.style.display === 'none' ? '' : 'none'; };
-  form.appendChild(el('p', 'muted', 'Search Tidal\'s catalog here (songs play from your music addons). Tidal asks for your own free developer app; its keys stay on this device only.'));
-  ['Open developer.tidal.com, sign in with your Tidal account and create an app (Dashboard › Create app).', 'Copy the app\'s Client ID and Client Secret below, then press Connect.']
+  var go = el('span', 'chip f tdchip', 'Sign in with Tidal');
+  if (tdCid()) { go.onok = tdLogin; box.appendChild(go); return; }
+  var form = el('div', 'sphelp'); form.style.display = 'none';
+  go.onok = function () { form.style.display = form.style.display === 'none' ? '' : 'none'; };
+  form.appendChild(el('p', 'muted', 'One-time setup on this device: your Tidal developer app\'s Client ID (no secret needed). After that it is one click.'));
+  ['Open developer.tidal.com › Dashboard › your app (or Create app).', 'Add the Redirect URI: ' + SP_REDIRECT, 'Copy the Client ID below and press Sign in.']
     .forEach(function (t, i) { form.appendChild(el('div', 'spstep', (i + 1) + '. ' + t)); });
-  var id = el('input', 'fin f'), sec = el('input', 'fin f'), err = el('div', 'autherr'), go = el('div', 'wbtn f', 'Connect Tidal');
-  id.placeholder = 'Client ID'; sec.placeholder = 'Client Secret'; sec.type = 'password';
-  [id, sec].forEach(function (x) { x.setAttribute('autocapitalize', 'none'); x.setAttribute('autocomplete', 'off'); x.spellcheck = false; });
-  go.onok = function () {
-    var a = id.value.trim(), b = sec.value.trim();
-    if (!a || !b) { err.textContent = 'Paste both the Client ID and the Client Secret.'; return; }
-    localStorage.tdId = a; localStorage.tdSecret = b; localStorage.removeItem('tdTok'); err.style.color = ''; err.textContent = 'Checking…';
-    tdToken(function (tok) {
-      if (tok) { toast('Tidal connected'); return musicPage(); }
-      ['tdId', 'tdSecret'].forEach(function (k) { localStorage.removeItem(k); });
-      err.textContent = 'Tidal did not accept these keys (or could not be reached). Check them on developer.tidal.com.';
-    });
-  };
-  form.appendChild(id); form.appendChild(sec); form.appendChild(err); form.appendChild(go);
-  box.appendChild(open); box.appendChild(form);
+  var cp = el('span', 'chip f', 'Copy redirect URI');
+  cp.onok = function () { try { navigator.clipboard.writeText(SP_REDIRECT).then(function () { toast('Copied'); }, function () { prompt('Redirect URI', SP_REDIRECT); }); } catch (e) { prompt('Redirect URI', SP_REDIRECT); } };
+  var id = el('input', 'fin f'), btn = el('div', 'wbtn f', 'Sign in with Tidal');
+  id.placeholder = 'Client ID'; id.setAttribute('autocapitalize', 'none'); id.setAttribute('autocomplete', 'off'); id.spellcheck = false;
+  btn.onok = function () { var v = id.value.trim(); if (!v) return toast('Paste the Client ID'); localStorage.tdCid = v; tdLogin(); };
+  form.appendChild(cp); form.appendChild(id); form.appendChild(btn);
+  box.appendChild(go); box.appendChild(form);
 }
 function spBox(into) { // Music page: connect / disconnect Spotify
   var box = el('div', 'spbox');
@@ -5475,6 +5489,16 @@ window.addEventListener('scroll', saveScrollSoon); main.addEventListener('scroll
 var savedY = 0; try { savedY = +sessionStorage[scrollKey()] || 0; } catch (e) {}
 (function () {
   var path = location.pathname.slice(BASE.length).replace(/\/+$/, '') || '/', qs = location.search, m;
+  var tds = /[?&]state=([^&]+)/.exec(qs), tdk = null; try { tdk = JSON.parse(localStorage.tdPkce || 'null'); } catch (e) {}
+  if (tds && tdk && tdk.s === decodeURIComponent(tds[1])) { // back from Tidal's sign-in page
+    var tdc = /[?&]code=([^&]+)/.exec(qs);
+    localStorage.removeItem('tdPkce'); qs = ''; path = '/music'; history.replaceState(null, '', BASE + '/music');
+    if (tdc) tdExchange(decodeURIComponent(tdc[1]), tdk.v, function (t) {
+      toast(t ? 'Tidal connected' : 'Tidal sign-in did not finish. Check the Client ID and the redirect URI of your Tidal app.');
+      if (t && stack[stack.length - 1] === musicPage) musicPage();
+    });
+    else setTimeout(function () { toast('Tidal sign-in was cancelled'); }, 500);
+  }
   var spc = /[?&]code=([^&]+)/.exec(qs), sps = /[?&]state=([^&]+)/.exec(qs);
   if (sps && (spc || /[?&]error=/.test(qs))) { // back from Spotify's sign-in page
     var pk = null; try { pk = JSON.parse(localStorage.spPkce || 'null'); } catch (e) {}
