@@ -40,7 +40,7 @@ app.whenReady().then(() => {
   });
   // Spotify's sign-in page opens inside the app; its return address (the website) is brought back into the app
   const SITE_URL = 'https://xt11x.github.io/3bodyflix/';
-  const spotify = (url) => /^https:\/\/([a-z0-9-]+\.)*spotify\.com\//i.test(url);
+  const spotify = (url) => /^https:\/\/([a-z0-9-]+\.)*(spotify|tidal)\.com\//i.test(url); // Spotify and Tidal sign-in pages
   const outside = (url) => !url.startsWith('app://') && !spotify(url);
   const home = (e, url) => { if (!url.startsWith(SITE_URL)) return false; e.preventDefault(); win.loadURL('app://3bodyflix/' + url.slice(SITE_URL.length)); return true; };
   // VLC / player links and outside pages open in Windows, not inside the app
